@@ -110,6 +110,81 @@ $$
 \text{AME}_j = \frac1n\sum_i \frac{\partial p_i}{\partial x_{ij}} = \frac1n\sum_i p_i(1-p_i)\,\hat\beta_j
 $$
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, LinearAlgebra, Printf
+rng = Xoshiro(3)
+n = 5_000
+income = randn(rng, n); debt = randn(rng, n)
+X = hcat(ones(n), income, debt)
+βtrue = [-1.0, -0.8, 1.2]
+p = 1 ./ (1 .+ exp.(-X*βtrue))
+y = Float64.(rand(rng, n) .< p)                 # 부도 여부
+log1pexp(x) = x > 0 ? x + log1p(exp(-x)) : log1p(exp(x))
+loglik(β) = sum(y .* (X*β) .- log1pexp.(X*β))
+score(β) = X' * (y .- 1 ./ (1 .+ exp.(-X*β)))
+function hessian(β)
+    μ = 1 ./ (1 .+ exp.(-X*β))
+    -X' * (X .* (μ .* (1 .- μ)))
+end
+# ---- 1) 뉴턴–랩슨
+β = zeros(3)
+for it in 1:20
+    step = hessian(β) \ score(β)
+    global β = β - step
+    @printf("반복 %d: logL = %.4f, |step| = %.2e\n", it, loglik(β), norm(step))
+    norm(step) < 1e-10 && break
+end
+se = sqrt.(diag(inv(-hessian(β))))
+println("추정치: ", round.(β; digits=4), "  (참값 ", βtrue, ")")
+println("표준오차: ", round.(se; digits=4))
+# ---- 2) log1pexp가 필요한 이유
+@printf("log(1+exp(800)) 순진하게: %s, log1pexp: %.1f\n", log(1 + exp(800.0)), log1pexp(800.0))
+# ---- 3) 수치미분으로 스코어 검산
+function numgrad(f, β; h = 1e-6)
+    [(f(β .+ h .* (1:length(β) .== j)) - f(β .- h .* (1:length(β) .== j))) / 2h for j in eachindex(β)]
+end
+β0 = zeros(3)
+@printf("해석적 스코어 vs 수치미분 최대 차이: %.2e\n", maximum(abs.(score(β0) .- numgrad(loglik, β0))))
+# ---- 4) 경사상승법: 같은 해로 가지만 훨씬 오래 걸린다
+βg = zeros(3); iters = 0
+while true
+    g = score(βg) ./ n
+    global βg += 1.0 .* g; global iters += 1
+    (norm(g) < 1e-8 || iters > 100_000) && break
+end
+@printf("경사상승법: %d번 반복, 추정치 %s\n", iters, string(round.(βg; digits=4)))
+# ---- 5) 평균 한계효과(AME)
+μ = 1 ./ (1 .+ exp.(-X*β))
+@printf("소득 1SD 증가의 평균 한계효과: %.4f (부도 확률 %.1f%%p 감소)\n", mean(μ .* (1 .- μ)) * β[2], -100mean(μ .* (1 .- μ)) * β[2])
+```
+
+실행 결과:
+
+```
+반복 1: logL = -2612.0825, |step| = 1.12e+00
+반복 2: logL = -2551.5738, |step| = 4.10e-01
+반복 3: logL = -2549.5737, |step| = 9.26e-02
+반복 4: logL = -2549.5705, |step| = 3.94e-03
+반복 5: logL = -2549.5705, |step| = 6.73e-06
+반복 6: logL = -2549.5705, |step| = 1.97e-11
+추정치: [-0.8983, -0.7976, 1.1026]  (참값 [-1.0, -0.8, 1.2])
+표준오차: [0.0368, 0.0389, 0.0415]
+log(1+exp(800)) 순진하게: Inf, log1pexp: 800.0
+해석적 스코어 vs 수치미분 최대 차이: 2.99e-07
+경사상승법: 182번 반복, 추정치 [-0.8983, -0.7976, 1.1026]
+소득 1SD 증가의 평균 한계효과: -0.1353 (부도 확률 13.5%p 감소)
+```
+
+- 뉴턴–랩슨은 6번 만에 수렴했다. 반복할 때마다 정확한 자릿수가 대략 두 배로 늘어나는 2차 수렴이 `|step|` 열에 보인다.
+- `log(1 + exp(800))`은 `Inf`가 되지만 `log1pexp`는 정확히 800을 돌려준다.
+- 해석적으로 구한 스코어와 수치미분의 차이가 $10^{-7}$ 수준이라 도함수 구현이 맞다는 것을 확인할 수 있다.
+- 경사상승법도 같은 해에 도달하지만 182번 반복했다. 헤시안을 쓰지 않는 대신 수렴이 느리다.
+- 평균 한계효과로 보면 소득이 1 표준편차 높으면 부도 확률이 평균 13.5%p 낮다. 로그 오즈 단위의 계수보다 해석하기 쉽다.
+
 ---
 
 이전 장 ← [03. OLS와 선형대수](../03_ols_linear_algebra/) · 다음 장 → [05. 부트스트랩](../05_bootstrap/)

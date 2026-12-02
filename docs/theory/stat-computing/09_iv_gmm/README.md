@@ -96,6 +96,70 @@ $$
 
 ⚠️ J 검정은 "도구들이 **서로** 일관된가"를 볼 뿐이다. 모든 도구가 같은 방향으로 오염되었다면 잡아내지 못한다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, LinearAlgebra, Printf
+rng = Xoshiro(10)
+n = 5_000
+ability = randn(rng, n)                          # 관측되지 않는 능력
+z1 = Float64.(rand(rng, n) .< 0.5)               # 도구변수 1: 근처에 대학이 있는가
+z2 = randn(rng, n)                               # 도구변수 2: 학자금 지원 정도
+educ = 12 .+ 1.0 .* z1 .+ 0.5 .* z2 .+ 1.5 .* ability .+ randn(rng, n)
+logw = 1 .+ 0.08 .* educ .+ 0.2 .* ability .+ 0.3 .* randn(rng, n)   # 참 교육 수익률 = 0.08
+X = hcat(ones(n), educ); Z = hcat(ones(n), z1, z2); y = logw
+# ---- 1) OLS는 능력 편향 때문에 수익률을 과대추정한다
+b_ols = X \ y
+# ---- 2) 2SLS를 n×n 투영행렬 없이 계산: X̂ = Z (Z\X)
+Xhat = Z * (Z \ X)
+b_2sls = Xhat \ y
+e = y - X * b_2sls                               # 잔차는 원래 X로 계산해야 한다
+se_2sls = sqrt.(diag(sum(abs2, e)/(n - 2) .* inv(Xhat'Xhat)))
+e_wrong = y - Xhat * b_2sls                      # 흔한 실수: 2단계 회귀의 잔차를 그대로 사용
+se_wrong = sqrt.(diag(sum(abs2, e_wrong)/(n - 2) .* inv(Xhat'Xhat)))
+@printf("교육 수익률: OLS %.4f, 2SLS %.4f (참값 0.08)\n", b_ols[2], b_2sls[2])
+@printf("2SLS 표준오차: 올바른 계산 %.4f, 2단계 잔차를 쓴 계산 %.4f\n", se_2sls[2], se_wrong[2])
+# ---- 3) 1단계 F 통계량으로 약한 도구변수 진단
+function first_stage_F(xend, Z)
+    g = Z \ xend; r1 = sum(abs2, xend - Z*g)
+    r0 = sum(abs2, xend .- mean(xend)); q = size(Z, 2) - 1
+    ((r0 - r1) / q) / (r1 / (length(xend) - size(Z, 2)))
+end
+@printf("1단계 F = %.1f\n", first_stage_F(educ, Z))
+educ_w = 12 .+ 0.03 .* z1 .+ 1.5 .* ability .+ randn(rng, n)
+y_w = 1 .+ 0.08 .* educ_w .+ 0.2 .* ability .+ 0.3 .* randn(rng, n)
+Zw = hcat(ones(n), z1); Xw = hcat(ones(n), educ_w)
+b_w = (Zw * (Zw \ Xw)) \ y_w
+@printf("약한 도구변수: 1단계 F = %.1f, 2SLS 추정치 %.3f (참값 0.08)\n", first_stage_F(educ_w, Zw), b_w[2])
+# ---- 4) 효율적 2단계 GMM과 Hansen J 검정 (도구 2개, 내생변수 1개 → 과대식별 1)
+W1 = inv(Z'Z / n)
+gmm(W) = (X' * Z * W * Z' * X) \ (X' * Z * W * Z' * y)
+b1 = gmm(W1)
+u = y - X*b1
+S = (Z .* u)' * (Z .* u) / n
+b2 = gmm(inv(S))
+gbar = Z' * (y - X*b2) / n
+J = n * gbar' * inv(S) * gbar
+@printf("2단계 GMM 수익률 %.4f, Hansen J = %.3f (자유도 1, 5%% 임계값 3.84)\n", b2[2], J)
+```
+
+실행 결과:
+
+```
+교육 수익률: OLS 0.1607, 2SLS 0.0820 (참값 0.08)
+2SLS 표준오차: 올바른 계산 0.0070, 2단계 잔차를 쓴 계산 0.0087
+1단계 F = 400.6
+약한 도구변수: 1단계 F = 0.2, 2SLS 추정치 0.529 (참값 0.08)
+2단계 GMM 수익률 0.0820, Hansen J = 0.022 (자유도 1, 5% 임계값 3.84)
+```
+
+- 능력이 교육과 임금 모두에 영향을 주므로 OLS는 교육 수익률을 두 배 가까이(0.161) 과대추정한다. 2SLS는 참값 0.08에 가까운 0.082를 준다.
+- 2단계 회귀의 잔차로 표준오차를 계산하면 틀린 값이 나온다. 잔차는 반드시 원래 $X$로 계산해야 한다.
+- 1단계 F가 400이면 강한 도구다. 반면 F가 0.2인 약한 도구로 추정하면 0.529처럼 크게 빗나간다. 경험칙은 F > 10이다.
+- 도구가 2개(과대식별)라 Hansen J 검정을 할 수 있다. J = 0.022로 임계값 3.84보다 훨씬 작아, 도구변수 조건을 기각할 근거가 없다.
+
 ---
 
 이전 장 ← [08. 비모수 추정](../08_nonparametric/) · 다음 장 → [10. 정규화 회귀](../10_regularization/)

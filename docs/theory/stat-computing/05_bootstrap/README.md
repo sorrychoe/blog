@@ -83,6 +83,71 @@ $$
 
 > 🔢 **수치해석 포인트**: 이 장에는 없다. (지니계수를 정렬로 $O(n\log n)$에 계산하는 게 작은 알고리즘 요소이다.)
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, LinearAlgebra, Printf
+rng = Xoshiro(5)
+# ---- 1) 중앙값의 부트스트랩 신뢰구간
+x = exp.(randn(rng, 60))                       # 로그정규, 참 중앙값 = 1
+B = 5_000
+θ̂ = median(x)
+boot = [median(rand(rng, x, length(x))) for _ in 1:B]
+q = quantile(boot, [0.025, 0.975])
+@printf("중앙값 %.3f, 부트스트랩 SE %.3f\n", θ̂, std(boot))
+@printf("백분위수 CI [%.3f, %.3f],  basic CI [%.3f, %.3f]\n", q[1], q[2], 2θ̂ - q[2], 2θ̂ - q[1])
+# ---- 2) 회귀의 pairs 부트스트랩 vs HC0
+n = 200
+z = rand(rng, n) .* 4
+yv = 1 .+ 0.5 .* z .+ randn(rng, n) .* (0.3 .+ 0.4 .* z)    # 이분산
+X = hcat(ones(n), z)
+b = X \ yv
+e = yv - X*b
+XtXi = inv(X'X)
+hc0 = sqrt(diag(XtXi * (X' * (X .* e.^2)) * XtXi)[2])
+classic = sqrt(sum(abs2, e)/(n-2) * XtXi[2, 2])
+bb = map(1:B) do _
+    idx = rand(rng, 1:n, n)
+    (X[idx, :] \ yv[idx])[2]
+end
+@printf("기울기 %.3f: SE 고전 %.4f, HC0 %.4f, pairs 부트스트랩 %.4f\n", b[2], classic, hc0, std(bb))
+# ---- 3) 지니계수와 신뢰구간
+function gini(v)
+    s = sort(v); m = length(s)
+    sum((2 .* (1:m) .- m .- 1) .* s) / (m * sum(s))
+end
+inc = exp.(1 .+ 0.8 .* randn(rng, 500))       # 로그정규 소득, σ=0.8
+gb = [gini(rand(rng, inc, length(inc))) for _ in 1:B]
+@printf("지니계수 %.3f, 95%% CI [%.3f, %.3f]  (로그정규 σ=0.8의 참값 0.428)\n", gini(inc), quantile(gb, 0.025), quantile(gb, 0.975))
+# ---- 4) 커버리지 시뮬레이션: 백분위수 CI가 정말 95%인가
+reps = 1_000
+hit = 0
+for r in 1:reps
+    s = exp.(randn(rng, 30))
+    bm = [median(rand(rng, s, 30)) for _ in 1:999]
+    lo, hi = quantile(bm, [0.025, 0.975])
+    global hit += (lo <= 1 <= hi)
+end
+@printf("n=30 백분위수 CI의 실제 커버리지: %.3f (± %.3f)\n", hit/reps, sqrt(0.95*0.05/reps))
+```
+
+실행 결과:
+
+```
+중앙값 1.287, 부트스트랩 SE 0.223
+백분위수 CI [0.798, 1.624],  basic CI [0.950, 1.776]
+기울기 0.382: SE 고전 0.0662, HC0 0.0664, pairs 부트스트랩 0.0674
+지니계수 0.419, 95% CI [0.391, 0.445]  (로그정규 σ=0.8의 참값 0.428)
+n=30 백분위수 CI의 실제 커버리지: 0.941 (± 0.007)
+```
+
+- 표본이 60개인 로그정규 데이터에서 중앙값의 백분위수 CI와 basic CI가 다르다. 분포가 치우쳐 있으면 두 방법이 비대칭을 다르게 반영한다.
+- 이분산 회귀에서 pairs 부트스트랩 표준오차(0.0674)는 HC0(0.0664)와 비슷하다. pairs 부트스트랩이 점근적으로 HC0와 같다는 개념 정리의 내용이 확인된다.
+- 지니계수처럼 표준오차 공식이 복잡한 통계량도 부트스트랩으로 신뢰구간을 얻는다. 구간이 참값 0.428을 포함한다.
+- 커버리지 시뮬레이션에서 $n=30$일 때 백분위수 CI의 실제 포함 확률은 0.941로, 명목값 0.95보다 조금 낮다. 작은 표본에서 부트스트랩 구간이 조금 좁게 나오는 경향이다.
+
 ---
 
 이전 장 ← [04. 최대우도와 뉴턴법](../04_mle_newton/) · 다음 장 → [06. EM 알고리즘](../06_em_algorithm/)

@@ -75,6 +75,80 @@ U = 0.45 → 0.3 < 0.45 ≤ 0.6 → X = 3
 
 > 🔢 **수치해석 포인트**: 이 장에는 따로 없다. (이산 역변환에서 `searchsortedfirst`로 이진탐색을 쓰는 게 작은 알고리즘 요소이다.)
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+rng = Xoshiro(2024)
+# ---- 1) 역변환법: 지수분포
+rexp_inv(rng, n, λ) = -log.(1 .- rand(rng, n)) ./ λ
+e = rexp_inv(rng, 100_000, 2.0)
+@printf("지수(λ=2): 평균 %.4f (이론 0.5), 분산 %.4f (이론 0.25)\n", mean(e), var(e))
+# ---- 2) 이산분포 역변환
+function rdiscrete(rng, n, p)
+    cdf = cumsum(p)
+    [searchsortedfirst(cdf, rand(rng)) for _ in 1:n]
+end
+d = rdiscrete(rng, 100_000, [0.2, 0.5, 0.3])
+println("이산분포 빈도: ", round.([mean(d .== k) for k in 1:3]; digits=3))
+# ---- 3) Box–Muller
+function rnorm_boxmuller(rng, n)
+    m = cld(n, 2)
+    u1, u2 = rand(rng, m), rand(rng, m)
+    r = sqrt.(-2 .* log.(1 .- u1))
+    z = vcat(r .* cos.(2π .* u2), r .* sin.(2π .* u2))
+    z[1:n]
+end
+z = rnorm_boxmuller(rng, 100_000)
+@printf("Box–Muller: 평균 %.4f, 표준편차 %.4f, P(|Z|>1.96) %.4f\n", mean(z), std(z), mean(abs.(z) .> 1.96))
+# ---- 4) 기각법: Beta(2,5), 제안분포 U(0,1)
+f_beta25(x) = 30 * x * (1 - x)^4             # Beta(2,5) 밀도
+const M = f_beta25(0.2)                       # 최댓값 = 2.4576
+function rbeta25_ar(rng, n)
+    out, tries = Float64[], 0
+    while length(out) < n
+        x, u = rand(rng), rand(rng)
+        tries += 1
+        u <= f_beta25(x) / M && push!(out, x)
+    end
+    out, n / tries
+end
+b, acc = rbeta25_ar(rng, 50_000)
+@printf("Beta(2,5): 평균 %.4f (이론 %.4f), 수락률 %.4f (이론 1/M = %.4f)\n", mean(b), 2/7, acc, 1/M)
+# ---- 5) 포아송 과정과 thinning
+function poisson_arrivals(rng, λ, T)
+    t, out = 0.0, Float64[]
+    while true
+        t += -log(1 - rand(rng)) / λ
+        t > T && return out
+        push!(out, t)
+    end
+end
+counts = [length(poisson_arrivals(rng, 3.0, 10.0)) for _ in 1:20_000]
+@printf("포아송 과정(λ=3, T=10): 도착 수 평균 %.2f, 분산 %.2f (이론 둘 다 30)\n", mean(counts), var(counts))
+λfun(t) = 2 + 2sin(π * t / 5)                 # 시간에 따라 변하는 도착률, 최댓값 4
+thinning(rng, λfun, λmax, T) = filter(t -> rand(rng) <= λfun(t) / λmax, poisson_arrivals(rng, λmax, T))
+c2 = [length(thinning(rng, λfun, 4.0, 10.0)) for _ in 1:20_000]
+@printf("비동차 포아송(thinning): 도착 수 평균 %.2f (이론 ∫λ = 20)\n", mean(c2))
+```
+
+실행 결과:
+
+```
+지수(λ=2): 평균 0.4986 (이론 0.5), 분산 0.2495 (이론 0.25)
+이산분포 빈도: [0.2, 0.502, 0.298]
+Box–Muller: 평균 -0.0007, 표준편차 0.9969, P(|Z|>1.96) 0.0489
+Beta(2,5): 평균 0.2870 (이론 0.2857), 수락률 0.4053 (이론 1/M = 0.4069)
+포아송 과정(λ=3, T=10): 도착 수 평균 30.03, 분산 30.40 (이론 둘 다 30)
+비동차 포아송(thinning): 도착 수 평균 20.00 (이론 ∫λ = 20)
+```
+
+- 역변환법, Box–Muller, 기각법으로 만든 난수의 평균·분산이 모두 이론값과 맞는다.
+- Beta(2,5) 기각법의 수락률 0.405는 이론값 $1/M \approx 0.407$과 같다. 제안분포가 목표 분포와 모양이 다를수록 $M$이 커지고 수락률이 떨어진다.
+- 포아송 과정의 도착 수는 평균과 분산이 모두 $\lambda T = 30$에 가깝다. thinning으로 만든 비동차 포아송 과정의 도착 수 평균도 $\int_0^{10} \lambda(t)\,dt = 20$과 같다.
+
 ---
 
 이전 장 ← [00. Julia 워밍업](../00_julia_warmup/) · 다음 장 → [02. 몬테카를로](../02_monte_carlo/)

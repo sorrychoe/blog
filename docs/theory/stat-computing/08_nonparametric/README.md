@@ -75,6 +75,64 @@ $$
 
 엥겔의 법칙: 가계 소득이 늘면 식료품 지출의 **비중** $w$는 준다. 실증 연구는 오랫동안 Working–Leser 형태 $w = \alpha + \beta\log(\text{지출})$를 썼지만, 비모수 추정으로 보면 곡선이 휘어 있는 경우가 많다. 그래서 2차 항을 더한 QUAIDS 모형이 나왔다. 비모수 추정은 **모수 모형을 점검하는 탐색 도구**로 정말 유용하다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+rng = Xoshiro(9)
+x = vcat(randn(rng, 300), 3 .+ 0.5 .* randn(rng, 200))      # 봉우리가 두 개인 분포
+n = length(x)
+K(u) = exp(-u^2 / 2) / sqrt(2π)
+kde(x, xs, h) = [mean(K.((g .- xs) ./ h)) / h for g in x]
+# ---- 1) 대역폭: Silverman 규칙 vs LOO 우도 교차검증
+h_silver = 0.9 * min(std(x), (quantile(x, 0.75) - quantile(x, 0.25)) / 1.34) * n^(-1/5)
+function loo_loglik(xs, h)
+    m = length(xs); s = 0.0
+    for i in 1:m
+        f = (sum(K.((xs[i] .- xs) ./ h)) - K(0.0)) / ((m - 1) * h)   # 자기 자신 제외
+        s += log(f)
+    end
+    s
+end
+hs = 0.05:0.01:0.8
+ll = [loo_loglik(x, h) for h in hs]
+h_cv = hs[argmax(ll)]
+@printf("Silverman h = %.3f, LOO-CV h = %.3f\n", h_silver, h_cv)
+# ---- 2) 사다리꼴 공식으로 밀도 적분 = 1 확인
+grid = range(-5, 7; length = 1_201)
+trapz(xg, yg) = sum((yg[1:end-1] .+ yg[2:end]) ./ 2 .* diff(xg))
+for (nm, h) in (("Silverman", h_silver), ("LOO-CV", h_cv), ("너무 작은 h", 0.02))
+    f = kde(grid, x, h)
+    @printf("%-10s: ∫f̂ = %.4f, 봉우리 사이(x=1.8) 밀도 %.3f\n", nm, trapz(collect(grid), f), kde([1.8], x, h)[1])
+end
+# ---- 3) Nadaraya–Watson: 엥겔 곡선 (소득이 늘수록 식비 비중이 줄어드는 비선형 관계)
+m = 400
+inc = exp.(1 .+ 0.6 .* randn(rng, m))
+share = 0.45 .- 0.08 .* log.(inc) .+ 0.03 .* randn(rng, m)
+nw(x0, xs, ys, h) = [sum(K.((g .- xs) ./ h) .* ys) / sum(K.((g .- xs) ./ h)) for g in x0]
+for g in (1.0, 3.0, 8.0)
+    @printf("소득 %.0f: NW 추정 %.3f, 참값 %.3f\n", g, nw([g], inc, share, 0.5)[1], 0.45 - 0.08 * log(g))
+end
+```
+
+실행 결과:
+
+```
+Silverman h = 0.445, LOO-CV h = 0.290
+Silverman : ∫f̂ = 1.0000, 봉우리 사이(x=1.8) 밀도 0.111
+LOO-CV    : ∫f̂ = 1.0000, 봉우리 사이(x=1.8) 밀도 0.095
+너무 작은 h: ∫f̂ = 1.0000, 봉우리 사이(x=1.8) 밀도 0.044
+소득 1: NW 추정 0.434, 참값 0.450
+소득 3: NW 추정 0.369, 참값 0.362
+소득 8: NW 추정 0.297, 참값 0.284
+```
+
+- Silverman 규칙은 정규분포를 가정해 대역폭을 크게(0.445) 잡는다. 봉우리가 두 개인 분포에서는 LOO 교차검증이 더 작은 대역폭(0.290)을 고른다.
+- 어떤 대역폭이든 사다리꼴 공식으로 적분하면 1이 된다. 차이는 모양에 있다. 대역폭이 클수록 두 봉우리 사이가 메워져 밀도가 높게 나온다.
+- Nadaraya–Watson 회귀는 모양을 가정하지 않고도 소득이 늘수록 식비 비중이 줄어드는 엥겔 곡선을 참값 근처로 추정한다.
+
 ---
 
 이전 장 ← [07. MCMC](../07_mcmc/) · 다음 장 → [09. 도구변수와 GMM](../09_iv_gmm/)

@@ -79,6 +79,95 @@ $k$는 **이산 모수**라서 그래디언트 기반 방법(HMC)으로는 다�
 
 > 🔢 **수치해석 포인트**: 이 장에는 따로 없다. (MH의 수락 판정을 로그 스케일로 하는 것, $k$ 샘플링에서 최댓값을 빼고 정규화하는 것은 06장의 log-sum-exp를 재사용한 것이다.)
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+rng = Xoshiro(8)
+# ---- 1) 메트로폴리스: 정규분포 평균의 사후분포 (사전 N(0, 10²), σ = 2 알려짐)
+y = 3 .+ 2 .* randn(rng, 50)
+logpost(μ) = -sum((y .- μ).^2) / (2 * 4) - μ^2 / (2 * 100)
+function metropolis(rng, logpost, init, step, iters)
+    chain = zeros(iters); cur = init; lp = logpost(cur); acc = 0
+    for t in 1:iters
+        prop = cur + step * randn(rng)
+        lpp = logpost(prop)
+        if log(rand(rng)) < lpp - lp
+            cur, lp = prop, lpp; acc += 1
+        end
+        chain[t] = cur
+    end
+    chain, acc / iters
+end
+post_var = 1 / (50/4 + 1/100); post_mean = post_var * sum(y)/4
+for step in (0.05, 0.6, 5.0)
+    ch, ar = metropolis(rng, logpost, 0.0, step, 20_000)
+    kept = ch[5_001:end]
+    @printf("step %.2f: 수락률 %.2f, 사후평균 %.3f (정확값 %.3f)\n", step, ar, mean(kept), post_mean)
+end
+# ---- 2) 유효 표본 크기(ESS)
+function ess(x)
+    n = length(x); x = x .- mean(x); v = sum(abs2, x) / n
+    s = 0.0
+    for k in 1:1000
+        ρ = sum(x[1:n-k] .* x[k+1:n]) / (n * v)
+        ρ < 0.05 && break
+        s += ρ
+    end
+    n / (1 + 2s)
+end
+for step in (0.05, 0.6)
+    ch, _ = metropolis(rng, logpost, 0.0, step, 20_000)
+    @printf("step %.2f: 표본 15,000개의 ESS ≈ %.0f\n", step, ess(ch[5_001:end]))
+end
+# ---- 3) 깁스 샘플러: 변화점 포아송 모형
+T = 100
+λ1, λ2, τtrue = 3.0, 1.0, 40
+function rpois(rng, λ)                       # 지수 간격으로 만든 포아송 난수
+    k, t = 0, 0.0
+    while true
+        t += -log(1 - rand(rng)) / λ
+        t > 1 && return k
+        k += 1
+    end
+end
+yc = [rpois(rng, t <= τtrue ? λ1 : λ2) for t in 1:T]
+rgamma(rng, a, b) = sum(-log.(1 .- rand(rng, a))) / b    # a가 정수일 때 Gamma(a, 비율 b)
+a, b = 1, 1
+λa, λb, τ = 2.0, 2.0, 50
+τs = Int[]; las = Float64[]; lbs = Float64[]
+for it in 1:6_000
+    global λa = rgamma(rng, a + sum(yc[1:τ]), b + τ)
+    global λb = rgamma(rng, a + sum(yc[τ+1:end]), b + T - τ)
+    lp = [sum(yc[1:k]) * log(λa) - k*λa + sum(yc[k+1:end]) * log(λb) - (T - k)*λb for k in 1:T-1]
+    w = exp.(lp .- maximum(lp)); w ./= sum(w)
+    global τ = searchsortedfirst(cumsum(w), rand(rng))
+    if it > 1_000
+        push!(τs, τ); push!(las, λa); push!(lbs, λb)
+    end
+end
+@printf("변화점 τ: 사후 최빈값 %d (참값 %d), 95%% 구간 [%d, %d]\n", argmax([count(==(k), τs) for k in 1:T-1]), τtrue, quantile(τs, 0.025), quantile(τs, 0.975))
+@printf("λ₁ 사후평균 %.2f (참값 3), λ₂ 사후평균 %.2f (참값 1)\n", mean(las), mean(lbs))
+```
+
+실행 결과:
+
+```
+step 0.05: 수락률 0.94, 사후평균 3.681 (정확값 3.659)
+step 0.60: 수락률 0.48, 사후평균 3.649 (정확값 3.659)
+step 5.00: 수락률 0.07, 사후평균 3.658 (정확값 3.659)
+step 0.05: 표본 15,000개의 ESS ≈ 75
+step 0.60: 표본 15,000개의 ESS ≈ 3396
+변화점 τ: 사후 최빈값 40 (참값 40), 95% 구간 [27, 44]
+λ₁ 사후평균 2.82 (참값 3), λ₂ 사후평균 1.02 (참값 1)
+```
+
+- 제안 폭(step)이 너무 작으면 거의 다 수락되지만(0.94) 체인이 천천히 움직이고, 너무 크면 대부분 거절된다(0.07). 중간 폭(수락률 약 0.5)이 가장 효율적이다.
+- ESS가 이를 숫자로 보여 준다. 같은 15,000개 표본이라도 step 0.05는 독립 표본 약 75개, step 0.6은 약 3,400개의 정보만 담고 있다.
+- 깁스 샘플러가 변화점을 참값 40에서 찾았고, 두 구간의 사건 발생률도 참값 근처로 추정했다. 변화점의 사후 구간 [27, 44]는 데이터가 변화 시점을 얼마나 정확히 알려 주는지 보여 준다.
+
 ---
 
 이전 장 ← [06. EM 알고리즘](../06_em_algorithm/) · 다음 장 → [08. 비모수 추정](../08_nonparametric/)

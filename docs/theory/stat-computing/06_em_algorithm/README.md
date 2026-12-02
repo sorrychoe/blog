@@ -80,6 +80,70 @@ $$
 
 $K$를 늘리면 $\ell$은 항상 올라가지만, 모수가 늘어난 만큼 벌점도 받는다. BIC가 가장 작은 $K$를 고른다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+rng = Xoshiro(6)
+# 두 집단이 섞인 데이터: 대기시간 짧은 분출(평균 55)과 긴 분출(평균 80)
+x = vcat(55 .+ 6 .* randn(rng, 300), 80 .+ 6 .* randn(rng, 450))
+n = length(x)
+normal_logpdf(x, μ, σ) = -0.5 * log(2π) - log(σ) - (x - μ)^2 / (2σ^2)
+function logsumexp(v)
+    m = maximum(v)
+    m + log(sum(exp.(v .- m)))
+end
+function em_gmm(x, K; iters = 500, tol = 1e-8)
+    μ = K == 1 ? [mean(x)] : quantile(x, range(0.2, 0.8; length = K)); σ = fill(std(x), K); w = fill(1/K, K)
+    ll_old = -Inf
+    for it in 1:iters
+        L = [log(w[k]) + normal_logpdf(x[i], μ[k], σ[k]) for i in eachindex(x), k in 1:K]
+        lse = [logsumexp(L[i, :]) for i in eachindex(x)]
+        R = exp.(L .- lse)                     # E-step: 책임도
+        Nk = vec(sum(R; dims = 1))             # M-step
+        w = Nk ./ length(x)
+        μ = [sum(R[:, k] .* x) / Nk[k] for k in 1:K]
+        σ = [sqrt(sum(R[:, k] .* (x .- μ[k]).^2) / Nk[k]) for k in 1:K]
+        ll = sum(lse)
+        if ll - ll_old < tol
+            return (; w, μ, σ, ll, it)
+        end
+        ll_old = ll
+    end
+    return (; w, μ, σ, ll = ll_old, it = iters)
+end
+fit = em_gmm(x, 2)
+@printf("EM 수렴: %d번 반복, logL = %.2f\n", fit.it, fit.ll)
+@printf("비율 %s, 평균 %s, 표준편차 %s\n", round.(fit.w; digits=3), round.(fit.μ; digits=2), round.(fit.σ; digits=2))
+# ---- log-sum-exp가 필요한 이유
+v = [-1000.0, -1001.0]
+@printf("log(sum(exp(v))) 순진하게: %s, logsumexp: %.4f\n", log(sum(exp.(v))), logsumexp(v))
+# ---- BIC로 성분 개수 고르기
+for K in 1:4
+    f = em_gmm(x, K)
+    p = 3K - 1
+    @printf("K = %d: logL = %9.2f, BIC = %8.2f\n", K, f.ll, -2f.ll + p * log(n))
+end
+```
+
+실행 결과:
+
+```
+EM 수렴: 34번 반복, logL = -2870.75
+비율 [0.388, 0.612], 평균 [53.82, 79.53], 표준편차 [5.76, 6.06]
+log(sum(exp(v))) 순진하게: -Inf, logsumexp: -999.6867
+K = 1: logL =  -3036.38, BIC =  6085.99
+K = 2: logL =  -2870.75, BIC =  5774.61
+K = 3: logL =  -2869.91, BIC =  5792.79
+K = 4: logL =  -2869.89, BIC =  5812.61
+```
+
+- EM은 34번 반복해 수렴했고, 추정한 비율(0.39/0.61)·평균(53.8/79.5)·표준편차가 생성에 쓴 값(0.4/0.6, 55/80, 6/6)과 가깝다.
+- 로그 확률이 −1000 근처면 `exp`가 0으로 떨어져 `log(sum(exp(v)))`가 `-Inf`가 된다. 최댓값을 빼고 더하는 log-sum-exp는 정확한 값을 준다.
+- 로그우도는 성분을 늘릴수록 커지지만, BIC는 K=2에서 가장 작다. 데이터를 만든 실제 구조(두 집단)를 BIC가 골라냈다.
+
 ---
 
 이전 장 ← [05. 부트스트랩](../05_bootstrap/) · 다음 장 → [07. MCMC](../07_mcmc/)

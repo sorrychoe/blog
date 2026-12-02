@@ -79,6 +79,64 @@ $$
 
 $\beta_1$은 "교육 1년의 수익률"(대략 8%)로 해석되고, $\text{exper}^2$ 항은 경험의 수익이 체감한다는 걸 나타낸다. 실제 데이터에서도 고학력층의 임금 분산이 더 커서 **이분산이 거의 항상 존재**한다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, LinearAlgebra, Printf
+rng = Xoshiro(11)
+n = 2_000
+educ  = rand(rng, 9:20, n) .+ 0.0
+exper = rand(rng, n) .* 30
+ε = randn(rng, n) .* (0.2 .+ 0.02 .* exper)          # 경력이 길수록 오차가 커지는 이분산
+logw = 1.0 .+ 0.08 .* educ .+ 0.04 .* exper .- 0.0007 .* exper.^2 .+ ε
+X = hcat(ones(n), educ, exper, exper.^2)
+y = logw
+# ---- 1) 정규방정식 vs QR vs 백슬래시
+b_normal = (X'X) \ (X'y)
+F = qr(X); b_qr = F.R \ (Matrix(F.Q)' * y)
+b_bs = X \ y
+println("정규방정식: ", round.(b_normal; digits=5))
+println("QR        : ", round.(b_qr; digits=5))
+println("X \\ y     : ", round.(b_bs; digits=5))
+# ---- 2) 조건수: 단위가 크게 다른 변수
+Xbad = hcat(ones(n), educ .* 1e6, exper, exper.^2)
+@printf("cond(X) = %.1e, cond(X'X) = %.1e, cond(Xbad'Xbad) = %.1e\n", cond(X), cond(X'X), cond(Xbad'Xbad))
+# ---- 3) 고전적 표준오차 vs HC0/HC1
+k = size(X, 2); e = y - X*b_bs
+XtXi = inv(X'X)
+se_classic = sqrt.(diag(sum(abs2, e)/(n - k) .* XtXi))
+meat = X' * (X .* e.^2)
+V_hc0 = XtXi * meat * XtXi
+se_hc0 = sqrt.(diag(V_hc0)); se_hc1 = se_hc0 .* sqrt(n/(n - k))
+println("계수      SE(고전)  SE(HC0)  SE(HC1)")
+for (j, nm) in enumerate(["상수", "교육", "경력", "경력²"])
+    @printf("%-6s %9.5f %9.5f %9.5f\n", nm, se_classic[j], se_hc0[j], se_hc1[j])
+end
+# ---- 4) 수익률 해석
+@printf("교육 1년의 임금 효과: %.2f%%,  경력 수익이 최대가 되는 시점: %.1f년\n", 100*(exp(b_bs[2]) - 1), -b_bs[3]/(2b_bs[4]))
+```
+
+실행 결과:
+
+```
+정규방정식: [0.91842, 0.08529, 0.04227, -0.00079]
+QR        : [0.91842, 0.08529, 0.04227, -0.00079]
+X \ y     : [0.91842, 0.08529, 0.04227, -0.00079]
+cond(X) = 2.1e+03, cond(X'X) = 4.4e+06, cond(Xbad'Xbad) = 5.8e+15
+계수      SE(고전)  SE(HC0)  SE(HC1)
+상수     0.06047   0.05524   0.05530
+교육     0.00341   0.00339   0.00339
+경력     0.00542   0.00493   0.00494
+경력²    0.00017   0.00019   0.00019
+교육 1년의 임금 효과: 8.90%,  경력 수익이 최대가 되는 시점: 26.6년
+```
+
+- 정규방정식, QR, 백슬래시(`X \ y`)가 모두 같은 계수를 준다. 이 데이터처럼 조건이 좋으면 어느 방법이든 괜찮다.
+- $X'X$의 조건수는 $X$의 조건수의 제곱이다. 변수 하나의 단위를 $10^6$배 키우자 조건수가 $10^{15}$을 넘었다. 배정밀도의 유효숫자(약 16자리)를 거의 다 잃는 수준이라, 이때는 정규방정식 대신 QR을 써야 한다.
+- 오차가 경력에 따라 커지는 이분산 데이터라서 경력 계수의 고전적 표준오차와 HC0/HC1이 다르다. 교육 1년의 임금 효과는 약 8.9%다.
+
 ---
 
 이전 장 ← [02. 몬테카를로](../02_monte_carlo/) · 다음 장 → [04. 최대우도와 뉴턴법](../04_mle_newton/)

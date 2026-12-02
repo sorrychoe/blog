@@ -98,6 +98,81 @@ CV(λ) = 평균 MSE → 최소인 λ 선택
 
 ⚠️ 테스트 데이터를 변환할 때는 **훈련 데이터의 평균과 표준편차**를 써야 한다. 테스트 데이터의 통계량을 쓰면 정보가 새어 나가요(data leakage).
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, LinearAlgebra, Printf
+rng = Xoshiro(12)
+n, p = 100, 50
+X = randn(rng, n, p)
+X = (X .- mean(X; dims=1)) ./ std(X; dims=1)        # 표준화
+βtrue = zeros(p); βtrue[1:5] = [3.0, -2.0, 1.5, 1.0, -1.0]   # 50개 중 5개만 0이 아님
+y = X * βtrue .+ randn(rng, n)
+y = y .- mean(y)
+# ---- 1) Ridge: 닫힌 해
+ridge(X, y, λ) = (X'X + λ*I) \ (X'y)
+# ---- 2) Lasso: 좌표하강법 + soft thresholding
+soft(z, γ) = sign(z) * max(abs(z) - γ, 0.0)
+function lasso_cd(X, y, λ; β = zeros(size(X, 2)), tol = 1e-8, maxit = 10_000)
+    n = size(X, 1); r = y - X*β; colsq = vec(sum(abs2, X; dims=1)) ./ n
+    for it in 1:maxit
+        maxδ = 0.0
+        for j in eachindex(β)
+            old = β[j]
+            ρ = dot(view(X, :, j), r) / n + colsq[j] * old
+            β[j] = soft(ρ, λ) / colsq[j]
+            δ = β[j] - old
+            if δ != 0
+                r .-= δ .* view(X, :, j); maxδ = max(maxδ, abs(δ))
+            end
+        end
+        maxδ < tol && return β, it
+    end
+    β, maxit
+end
+ols = X \ y
+br = ridge(X, y, 10.0)
+bl, it = lasso_cd(X, y, 0.1)
+err(b) = norm(b - βtrue)
+@printf("추정 오차 ‖β̂−β‖: OLS %.3f, Ridge(λ=10) %.3f, Lasso(λ=0.1) %.3f\n", err(ols), err(br), err(bl))
+@printf("Lasso: %d번 반복, 0이 아닌 계수 %d개, 처음 5개 %s\n", it, count(!=(0), bl), string(round.(bl[1:5]; digits=2)))
+# ---- 3) KKT 조건 확인: |x_j'r/n| ≤ λ (β_j = 0),  x_j'r/n = λ·sign(β_j) (β_j ≠ 0)
+g = X' * (y - X*bl) ./ n
+@printf("KKT: 0인 계수의 max|grad| = %.4f (≤ λ = 0.1), 0이 아닌 계수의 max| |grad| − λ | = %.1e\n",
+        maximum(abs.(g[bl .== 0])), maximum(abs.(abs.(g[bl .!= 0]) .- 0.1)))
+# ---- 4) 5겹 교차검증으로 λ 고르기 (warm start)
+λs = exp.(range(log(1.0), log(0.005); length = 30))
+folds = shuffle(rng, repeat(1:5, n ÷ 5))
+cv = zeros(length(λs))
+for k in 1:5
+    tr, te = folds .!= k, folds .== k
+    β = zeros(p)
+    for (i, λ) in enumerate(λs)
+        β, _ = lasso_cd(X[tr, :], y[tr], λ; β = β)        # 직전 λ의 해에서 출발
+        cv[i] += mean(abs2, y[te] - X[te, :] * β) / 5
+    end
+end
+λbest = λs[argmin(cv)]
+bb, _ = lasso_cd(X, y, λbest)
+@printf("CV로 고른 λ = %.4f, 0이 아닌 계수 %d개, 참 신호 5개 중 %d개 선택\n", λbest, count(!=(0), bb), count(!=(0), bb[1:5]))
+```
+
+실행 결과:
+
+```
+추정 오차 ‖β̂−β‖: OLS 0.999, Ridge(λ=10) 1.109, Lasso(λ=0.1) 0.437
+Lasso: 16번 반복, 0이 아닌 계수 15개, 처음 5개 [2.91, -1.94, 1.41, 0.81, -0.9]
+KKT: 0인 계수의 max|grad| = 0.0917 (≤ λ = 0.1), 0이 아닌 계수의 max| |grad| − λ | = 1.2e-09
+CV로 고른 λ = 0.0775, 0이 아닌 계수 18개, 참 신호 5개 중 5개 선택
+```
+
+- 변수 50개 중 5개만 실제 신호인 희소한 상황에서 Lasso의 추정 오차가 가장 작다. Ridge는 모든 계수를 조금씩 줄일 뿐 0으로 만들지 않는다.
+- 좌표하강법은 16번 만에 수렴했고, 실제 신호 5개를 모두 찾으면서 크기를 조금 줄였다(수축).
+- KKT 조건으로 해가 맞는지 확인한다. 0인 계수의 기울기 절댓값은 모두 λ 이하이고, 0이 아닌 계수의 기울기 절댓값은 정확히 λ다.
+- 5겹 교차검증으로 고른 λ는 참 신호 5개를 모두 포함한다. 대신 잡음 변수도 일부 함께 고른다. 예측 오차를 최소화하는 λ는 변수 선택에는 다소 관대한 편이다.
+
 ---
 
 이전 장 ← [09. 도구변수와 GMM](../09_iv_gmm/) · 🎉 마지막 장이다!

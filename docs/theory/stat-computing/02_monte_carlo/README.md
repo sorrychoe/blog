@@ -72,6 +72,64 @@ $$
 
 > 🔢 **수치해석 포인트**: 이 장은 "수치적분의 확률적 버전"이라 주제 자체가 수치계산이지만, 별도의 수치해석 알고리즘은 넣지 않았다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+rng = Xoshiro(7)
+n = 10_000
+# ---- 1) 기본 몬테카를로: θ = E[e^U] = e − 1
+u = rand(rng, n)
+plain = exp.(u)
+@printf("기본 MC: %.5f ± %.5f (참값 %.5f)\n", mean(plain), std(plain)/sqrt(n), ℯ - 1)
+# ---- 2) 대조변수: U와 1−U를 짝지어 평균
+u2 = rand(rng, n ÷ 2)
+anti = (exp.(u2) .+ exp.(1 .- u2)) ./ 2
+@printf("대조변수: %.5f ± %.5f\n", mean(anti), std(anti)/sqrt(n ÷ 2))
+# ---- 3) 통제변수: C = U (E[C] = 1/2 를 안다)
+c = cov(plain, u) / var(u)
+cv = plain .- c .* (u .- 0.5)
+@printf("통제변수: %.5f ± %.5f (c* = %.3f, 분산 감소 %.1f%%)\n", mean(cv), std(cv)/sqrt(n), c, 100 * (1 - var(cv)/var(plain)))
+# ---- 4) 중요도 표집: P(Z > 4)
+z = randn(rng, n)
+@printf("그냥 표집: P(Z>4) ≈ %.2e (적중 %d번)\n", mean(z .> 4), sum(z .> 4))
+y = randn(rng, n) .+ 4                         # 제안분포 N(4, 1)
+w = exp.(-4 .* y .+ 8)                         # φ(y) / φ(y − 4)
+isest = (y .> 4) .* w
+@printf("중요도 표집: P(Z>4) ≈ %.3e ± %.1e (참값 3.167e-05)\n", mean(isest), std(isest)/sqrt(n))
+# ---- 5) Black–Scholes 유럽형 콜옵션
+S0, K, r, σ, T = 100.0, 105.0, 0.03, 0.2, 1.0
+Φ(x) = 0.5 * (1 + erf_approx(x / sqrt(2)))
+function erf_approx(x)          # Abramowitz–Stegun 7.1.26 (오차 < 1.5e-7)
+    t = 1 / (1 + 0.3275911 * abs(x))
+    y = 1 - (((((1.061405429t - 1.453152027)t) + 1.421413741)t - 0.284496736)t + 0.254829592)t * exp(-x^2)
+    sign(x) * y
+end
+d1 = (log(S0/K) + (r + σ^2/2)T) / (σ*sqrt(T)); d2 = d1 - σ*sqrt(T)
+bs = S0*Φ(d1) - K*exp(-r*T)*Φ(d2)
+Z = randn(rng, 200_000)
+ST = S0 .* exp.((r - σ^2/2)T .+ σ*sqrt(T) .* Z)
+pay = exp(-r*T) .* max.(ST .- K, 0)
+@printf("콜옵션: 공식 %.4f, MC %.4f ± %.4f\n", bs, mean(pay), std(pay)/sqrt(length(pay)))
+```
+
+실행 결과:
+
+```
+기본 MC: 1.71567 ± 0.00491 (참값 1.71828)
+대조변수: 1.71818 ± 0.00089
+통제변수: 1.71813 ± 0.00062 (c* = 1.689, 분산 감소 98.4%)
+그냥 표집: P(Z>4) ≈ 0.00e+00 (적중 0번)
+중요도 표집: P(Z>4) ≈ 3.116e-05 ± 6.6e-07 (참값 3.167e-05)
+콜옵션: 공식 7.1281, MC 7.1372 ± 0.0282
+```
+
+- 같은 표본 수에서 대조변수는 표준오차를 약 5배, 통제변수는 약 8배 줄였다. 통제변수는 분산을 98% 줄였다.
+- $P(Z>4)$처럼 드문 사건은 그냥 표집하면 1만 번 중 한 번도 나오지 않는다. 사건이 자주 일어나는 분포 $N(4,1)$에서 뽑고 가중치로 보정하는 중요도 표집은 참값에 가까운 추정치를 준다.
+- Black–Scholes 콜옵션 가격의 몬테카를로 추정치(7.137 ± 0.028)가 닫힌 공식(7.128)을 표준오차 안에서 맞힌다.
+
 ---
 
 이전 장 ← [01. 난수 생성](../01_random_variate_generation/) · 다음 장 → [03. OLS와 선형대수](../03_ols_linear_algebra/)

@@ -78,6 +78,52 @@ $$
 
 마지막에 $s^2 = M_n/(n-1)$이다. 스트리밍 데이터처럼 데이터를 저장해 둘 수 없을 때도 쓸 수 있다.
 
+## 💻 Julia 예제
+
+위 개념을 표준 라이브러리만으로 구현하고 실행한 결과다. 데이터는 시드를 고정한 시뮬레이션이라 같은 결과를 재현할 수 있다(Julia 1.12).
+
+```julia
+using Random, Statistics, Printf
+# ---- 1) 브로드캐스팅
+x = [1.0, 2.0, 3.0]
+println(x .^ 2)
+X = [1.0 2.0; 3.0 4.0; 5.0 6.0]
+println(X .- mean(X; dims=1))
+# ---- 2) 난수 생성기를 인자로 넘기기
+function sim_means(rng, n, reps)
+    [mean(rand(rng, n)) for _ in 1:reps]
+end
+m = sim_means(Xoshiro(1), 30, 10_000)
+@printf("평균 %.4f, 표준편차 %.4f, 이론값 %.4f\n", mean(m), std(m), 1/sqrt(12*30))
+# ---- 3) 파국적 상쇄: 순진한 분산 공식 vs Welford
+naive_var(x) = (sum(abs2, x) - length(x) * mean(x)^2) / (length(x) - 1)
+function welford_var(x)
+    n, μ, M = 0, 0.0, 0.0
+    for xi in x
+        n += 1
+        δ = xi - μ
+        μ += δ / n
+        M += δ * (xi - μ)
+    end
+    return M / (n - 1)
+end
+y = 1e9 .+ rand(Xoshiro(2), 10_000)     # 참 분산 = 1/12 ≈ 0.0833
+@printf("순진한 공식 %.4f, Welford %.4f, Statistics.var %.4f\n", naive_var(y), welford_var(y), var(y))
+```
+
+실행 결과:
+
+```
+[1.0, 4.0, 9.0]
+[-2.0 -2.0; 0.0 0.0; 2.0 2.0]
+평균 0.4997, 표준편차 0.0527, 이론값 0.0527
+순진한 공식 0.0000, Welford 0.0835, Statistics.var 0.0835
+```
+
+- 브로드캐스팅(`.`)은 벡터와 행렬에 원소별로 연산을 적용한다. `X .- mean(X; dims=1)`처럼 크기가 다른 배열끼리도 차원을 맞춰 준다.
+- 난수 생성기를 인자로 넘기면 함수마다 결과를 따로 재현할 수 있다. 표본평균의 표준편차가 이론값 $1/\sqrt{12n}$과 일치한다.
+- 값이 $10^9$ 근처인 데이터에서 순진한 분산 공식은 0을 돌려준다. 큰 수 두 개를 빼면서 유효숫자가 모두 사라진 것이다(파국적 상쇄). Welford 알고리즘은 참값 $1/12 \approx 0.0833$을 정확히 계산한다.
+
 ---
 
 다음 장 → [01. 난수 생성](../01_random_variate_generation/)
