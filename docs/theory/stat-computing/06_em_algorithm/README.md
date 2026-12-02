@@ -23,6 +23,7 @@ f(x) = \sum_{k=1}^K w_k\,\varphi(x;\mu_k,\sigma_k),\qquad \sum_k w_k = 1
 $$
 
 생성 과정으로 보면 이해하기 쉽다.
+
 1. 잠재변수 $z_i \in \{1,\dots,K\}$를 확률 $w$로 뽑는다 ← **관측할 수 없다**
 2. $x_i \mid z_i = k \sim N(\mu_k, \sigma_k^2)$
 

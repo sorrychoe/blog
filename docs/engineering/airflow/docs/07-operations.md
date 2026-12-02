@@ -62,6 +62,7 @@ airflow tasks clear daily_sales_report \
 ```
 
 그 밖의 조치:
+
 - **Mark Success / Mark Failed**: 실행 없이 상태만 바꿈. "이미 수동으로 처리했다" 같은 경우. 남용 금지.
 - **Pause**: 문제 해결 전까지 새 Run 생성을 멈춤.
 - **Trigger**: 수동 실행 (Params 입력 가능).

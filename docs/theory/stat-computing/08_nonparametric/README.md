@@ -41,6 +41,7 @@ $$
 점근적으로 $\text{Bias} \approx \frac{h^2}{2}f''(x)\mu_2(K)$, $\text{Var} \approx \frac{f(x)R(K)}{nh}$이다. MISE를 최소화하는 최적 $h \propto n^{-1/5}$이다.
 
 **대역폭 선택법**
+
 - **Silverman 경험 법칙**: $h = 0.9\min(\hat\sigma, \text{IQR}/1.34)\,n^{-1/5}$. 빠르지만 정규분포에 가까운 경우에 맞춰져 있다 (봉우리가 여러 개면 너무 매끄럽게 만든다).
 - **우도 교차검증**: $\text{CV}(h) = \sum_i \log\hat f_{-i}(X_i)$를 최대화. 자기 자신을 빼고 추정한 밀도로 자기를 얼마나 잘 "예측"하는지 보는 것이다.
 

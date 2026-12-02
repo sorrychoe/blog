@@ -14,7 +14,7 @@
 go mod init github.com/yourname/myapp   # go.mod 생성
 ```
 
-이 저장소의 `go.mod`:
+예제 코드의 `go.mod`:
 ```
 module golang-bootcamp   ← 모듈 경로. import 경로의 접두사가 됨
 
@@ -180,6 +180,7 @@ func TestSlugify(t *testing.T) {
 ```
 
 **장점:**
+
 - 케이스 추가가 **한 줄**이다. 엣지 케이스를 빠뜨리지 않게 된다.
 - `t.Run` 으로 서브테스트를 만들면 출력에 `TestSlugify/spaces` 처럼 **어느 케이스가 실패했는지** 나오고, `-run TestSlugify/spaces` 로 하나만 돌릴 수 있다.
 - 서브테스트 안에서 `t.Fatal` 을 써도 **그 케이스만** 중단되고 다른 케이스는 계속 돈다.
@@ -214,6 +215,7 @@ func assertEqual(t *testing.T, got, want string) {
 ```
 
 그 외 유용한 것들:
+
 - `t.Cleanup(func(){...})`: 테스트가 끝나면 실행 (defer 와 비슷하지만 헬퍼 안에서 등록해도 테스트 끝에 실행됨)
 - `t.TempDir()`: 테스트 후 자동 삭제되는 임시 디렉터리
 - `t.Parallel()`: 다른 병렬 테스트와 동시에 실행
@@ -238,7 +240,7 @@ go test -bench=. -benchmem ./10-packages-testing/examples/textutil
 #                      반복횟수   1회 시간    1회 할당 바이트  1회 할당 횟수
 ```
 
-Go 가 `b.N` 을 자동으로 늘려가며 의미 있는 측정 시간이 될 때까지 반복한다. 이 저장소는 Go 1.23 기준이므로 `b.N` 방식을 사용한다.
+Go 가 `b.N` 을 자동으로 늘려가며 의미 있는 측정 시간이 될 때까지 반복한다. 이 시리즈는 Go 1.23 기준이므로 `b.N` 방식을 사용한다.
 
 ---
 

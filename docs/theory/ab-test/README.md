@@ -14,39 +14,9 @@
 - **준실험** (이중차분법, 합성 통제법, CausalImpact 방식의 BSTS, 회귀 불연속 설계)
 - **인과추론** (DAG, 성향 점수, IPW, 이중 강건 / Double ML, 도구변수)
 
-## 시작하기
+## 코드 실행
 
-### 준비물
-
-- **Make**: 환경을 구성하기 전에 `Make`가 설치되어 있어야 한다.
-  **Windows 사용자**는 [이 안내](https://gnuwin32.sourceforge.net/packages/make.htm)를 참고해 `Make`를 설치하자.
-
-- `PATH`에 잡혀 있는 **Python 3**와 `pip`.
-
-### 설치
-
-1. 저장소를 내려받는다.
-   ```bash
-   git clone https://github.com/sorrychoe/ab-test-theory.git
-   cd ab-test-theory
-   ```
-
-2. 초기 설정을 한다.
-   ```bash
-   make init
-   ```
-
-3. 의존성을 설치한다.
-   ```bash
-   make install
-   ```
-
-4. (선택) 데이터셋을 다시 생성한다. 이미 포함되어 있고, 생성 결과는 항상 같다.
-   ```bash
-   make data
-   ```
-
-이제 A/B 테스트 노트북을 살펴볼 준비가 끝났다.
+노트북 원본과 실행 환경은 [원본 저장소](https://github.com/sorrychoe/ab-test-theory)에 있다. Python 3로 돌아가고, 데이터셋도 저장소에 함께 들어 있다.
 
 ## 데이터셋
 
@@ -62,7 +32,7 @@ A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_te
 - `vip_threshold.csv` — 지난 분기 구매액이 500 이상이면 VIP가 된다. VIP가 되면 경계값에서 다음 분기 구매액이 +40 늘어난다.
 - `membership.csv` — 사용자가 유료 멤버십 가입을 스스로 선택한다(실제 ATE 15, ATT 18.8). 무작위로 발송한 프로모션 이메일이 도구변수 역할을 한다(실제 LATE 14.9).
 
-## 노트북 목록
+## 목차
 
 1–9번 노트북은 실험의 생애주기인 **설계 → 검증 → 모니터링 → 분석 → 의사결정** 순서를 따른다. 10–11번은 **무작위 배정이 불가능할 때** 할 수 있는 일을 다룬다. 각 노트북은 *배경*, *핵심 개념*(수식), *예제*(구현), *이론과 실무* 네 부분으로 되어 있다.
 
@@ -94,11 +64,3 @@ A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_te
 ## 참고 논문
 
 각 노트북이 구현한 논문은 [참고 논문](article/README.md)에 DOI 링크로 정리되어 있다.
-
-## 작성자
-
-- [@sorrychoe](https://www.github.com/sorrychoe)
-
-## 문의
-
-사용 중 문제가 있으면 GitHub 이슈로 남겨 주자.

@@ -19,7 +19,7 @@ JS 에는 역사적인 이유로 모듈 시스템이 두 개 있다.
 | 로딩 | 정적 분석 가능, top-level `await` 지원 | 동적, 동기 |
 | 활성화 | `package.json` 에 `"type": "module"` 또는 `.mjs` | 기본값 또는 `.cjs` |
 
-**새 프로젝트는 ESM 을 쓰자.** 이 레포도 `package.json` 에 `"type": "module"` 이 설정되어 있다. CommonJS 는 오래된 코드나 라이브러리를 읽을 수 있을 정도면 된다.
+**새 프로젝트는 ESM 을 쓰자.** 이 시리즈의 예제도 `package.json` 에 `"type": "module"` 이 설정되어 있다. CommonJS 는 오래된 코드나 라이브러리를 읽을 수 있을 정도면 된다.
 
 ### export / import
 
@@ -110,7 +110,7 @@ node --test                  # 내장 테스트 러너 (*.test.js 자동 탐색)
 | `node:events` | 이벤트 발행/구독 | `EventEmitter`, `once(emitter, 'event')` |
 | `node:crypto` | 해시, 난수, UUID | `crypto.randomUUID()`, `createHash('sha256')` |
 | `node:url` | URL 파싱 | 전역 `URL` 클래스로도 충분 |
-| `node:test`, `node:assert` | 테스트 | 이 레포의 모든 테스트 |
+| `node:test`, `node:assert` | 테스트 | 예제의 모든 테스트 |
 | `process` (전역) | 환경 변수, 인자, 종료 | `process.env.PORT`, `process.argv`, `process.exit(1)` |
 
 > 파일 경로를 문자열 덧셈(`dir + '/' + name`)으로 만들지 말자. Windows 에서는 구분자가 `\` 이다. 항상 `path.join` 을 쓴다.

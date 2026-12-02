@@ -25,11 +25,12 @@ function add(a, b) {
 ```
 
 그래서 다음과 같은 결과가 나온다.
+
 - 타입은 **개발 중 실수를 잡아주는 도구**일 뿐, 실행 중에 검사해 주지 않는다.
 - 외부에서 들어오는 데이터(HTTP 요청 본문, DB 결과, `JSON.parse`)는 타입이 붙어 있어도 **실제로 그 모양인지 런타임에 직접 검증**해야 한다. (06장의 타입 가드 참고)
 - Java 처럼 런타임에 타입 정보를 보고 분기(`instanceof MyInterface`)할 수 없다. `interface` 는 실행 시점에 존재하지 않기 때문이다.
 
-### 이 레포에서 TS 를 실행하는 방법
+### 예제에서 TS 를 실행하는 방법
 
 Node 22.18+ / 23.6+ 는 `.ts` 파일의 **타입만 지우고 바로 실행**할 수 있다 (type stripping). 별도 빌드가 필요 없다.
 
@@ -110,7 +111,7 @@ type Admin = User & { permissions: string[] };  // type 은 & (교차 타입) �
 | 확장 | `&` | `extends` |
 | 같은 이름 재선언 시 병합 | ❌ | ✅ (라이브러리 타입 확장에 사용) |
 
-**어느 쪽을 써도 괜찮다.** 팀 컨벤션을 따르자. 이 레포는 유니온과 함께 쓰기 편한 `type` 을 주로 쓴다.
+**어느 쪽을 써도 괜찮다.** 팀 컨벤션을 따르자. 이 시리즈의 예제는 유니온과 함께 쓰기 편한 `type` 을 주로 쓴다.
 
 ---
 
@@ -288,11 +289,11 @@ import type { User } from './types.ts';       // 타입만 가져온다 → 실�
 import { createUser, type Role } from './user.ts';
 ```
 
-이 레포의 `tsconfig` 는 `verbatimModuleSyntax` 가 켜져 있어서 타입만 import 할 때는 `type` 을 꼭 붙여야 한다. 그래야 type stripping 이 정확히 동작한다.
+예제의 `tsconfig` 는 `verbatimModuleSyntax` 가 켜져 있어서 타입만 import 할 때는 `type` 을 꼭 붙여야 한다. 그래야 type stripping 이 정확히 동작한다.
 
 ---
 
-## 9. tsconfig.json 핵심 옵션 (이 레포 설정)
+## 9. tsconfig.json 핵심 옵션 (예제 설정)
 
 ```jsonc
 {

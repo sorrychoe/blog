@@ -73,6 +73,7 @@ typeof function () {}      // 'function'
 ### `undefined` vs `null`
 
 둘 다 "값이 없다" 지만, 실무에서는 대략 이렇게 구분한다.
+
 - `undefined`: 언어가 주는 기본값 (초기화 안 한 변수, 없는 속성, 반환값 없는 함수)
 - `null`: 개발자가 "비어 있음"을 명시할 때 (예: DB 의 NULL 컬럼)
 
@@ -175,6 +176,7 @@ c1.count; // undefined ← 외부에서 접근 불가 = private
 ```
 
 Java 라면 `private int count` 필드로 만들 것을, JS 는 함수와 클로저만으로 만들 수 있다. 실무에서 클로저는 다음에 쓰인다.
+
 - **정보 은닉** (위 예제)
 - **함수 팩토리**: `const add10 = makeAdder(10)`
 - **콜백/이벤트 핸들러**가 주변 변수를 참조할 때 (거의 모든 비동기 코드)

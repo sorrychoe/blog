@@ -117,6 +117,7 @@ INSERT INTO mart.daily_sales SELECT ... WHERE sales_date = '{{ ds }}';
 ```
 
 멱등성 3원칙:
+
 1. **"현재 시각" 대신 Airflow가 준 구간**을 쓴다 (`now()`, `CURRENT_DATE` ❌)
 2. 적재는 **덮어쓰기**(delete-insert, MERGE, partition overwrite)
 3. 결과 위치(테이블 파티션, 파일 경로)도 **날짜로 결정**한다 (`.../dt={{ ds }}/`)
