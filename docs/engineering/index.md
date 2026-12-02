@@ -4,6 +4,14 @@
 
 <div class="grid cards cat-eng" markdown>
 
+-   :simple-apacheairflow: **[Airflow](airflow/README.md)**
+
+    ---
+
+    스케줄링과 시간 개념, XCom, 흐름 제어, Sensor·Asset, 운영.
+
+    `Python` `Airflow`
+
 -   :simple-linux: **[리눅스](linux/README.md)**
 
     ---
@@ -12,13 +20,6 @@
 
     `Bash` `Linux`
 
--   :material-language-go: **[Go](go/README.md)**
-
-    ---
-
-    슬라이스, 인터페이스, 에러, 제네릭, 동시성, context, HTTP 서버.
-
-    `Go`
 
 -   :simple-javascript: **[JavaScript / TypeScript](jsts/README.md)**
 
@@ -28,13 +29,6 @@
 
     `JS` `TS` `Node.js`
 
--   :simple-apacheairflow: **[Airflow](airflow/README.md)**
-
-    ---
-
-    스케줄링과 시간 개념, XCom, 흐름 제어, Sensor·Asset, 운영.
-
-    `Python` `Airflow`
 
 -   :simple-postgresql: **[SQL 최적화](sql/README.md)**
 
@@ -43,5 +37,13 @@
     실행 계획 읽기, 인덱스 설계, 조인, 서브쿼리·윈도 함수, 페이지네이션, 통계, 쓰기 성능, 분석 쿼리 최적화.
 
     `SQL` `PostgreSQL`
+
+-   :material-language-go: **[Go](go/README.md)**
+
+    ---
+
+    슬라이스, 인터페이스, 에러, 제네릭, 동시성, context, HTTP 서버.
+
+    `Go`
 
 </div>
