@@ -1,5 +1,5 @@
 ---
-readtime: 40
+readtime: 100
 date: 2026-12-02
 slug: r-statistics
 categories:

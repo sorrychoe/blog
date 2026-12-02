@@ -12,7 +12,7 @@
 
     `Python` `Jupyter`
 
--   :material-text-search: **[토픽 모델링](topic-modeling/README.md)**
+-   :material-file-document-multiple: **[토픽 모델링](topic-modeling/README.md)**
 
     ---
 
@@ -20,7 +20,7 @@
 
     `Python` `R` `Jupyter`
 
--   :material-sigma: **[통계 계산 (Julia)](stat-computing/README.md)**
+-   :simple-julia: **[통계 계산 (Julia)](stat-computing/README.md)**
 
     ---
 

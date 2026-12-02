@@ -148,13 +148,20 @@
   margin-bottom: 0.25rem;
 }
 
-/* 전체 페이지 정렬: 엔지니어링 → 이론 → 도메인 (같은 분류 안에서는 최신순) */
+/* 전체 페이지 정렬: 이론 → 엔지니어링 → 도메인, 글 순서는 아래 목록대로 (목록에 없는 새 글은 맨 뒤) */
 .md-content__inner:has(> .md-post--excerpt) > :not(.md-post--excerpt) { order: 0; }
-.md-content__inner > .md-post--excerpt { order: 4; }
-.md-content__inner > .md-post--excerpt:has(a[href*="%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81"]) { order: 1; }
-.md-content__inner > .md-post--excerpt:has(a[href*="%EC%9D%B4%EB%A1%A0"]) { order: 2; }
-.md-content__inner > .md-post--excerpt:has(a[href*="%EB%8F%84%EB%A9%94%EC%9D%B8"]) { order: 3; }
-.md-content__inner:has(> .md-post--excerpt) > nav { order: 5; }
+.md-content__inner > .md-post--excerpt { order: 90; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/topic-modeling-theory/"]) { order: 1; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/ab-test-theory/"]) { order: 2; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/r-statistics/"]) { order: 3; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/stat-computing/"]) { order: 4; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/airflow/"]) { order: 5; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/linux-troubleshooting/"]) { order: 6; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/javascript-typescript/"]) { order: 7; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/sql-optimization/"]) { order: 8; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/go/"]) { order: 9; }
+.md-content__inner > .md-post--excerpt:has(h2 a[href$="/real-estate-auction/"]) { order: 10; }
+.md-content__inner:has(> .md-post--excerpt) > nav { order: 99; }
 
 /* 카테고리별 색과 기호 (URL 은 퍼센트 인코딩된 카테고리 이름) */
 .md-post--excerpt {

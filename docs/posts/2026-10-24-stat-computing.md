@@ -1,5 +1,5 @@
 ---
-readtime: 30
+readtime: 140
 date: 2026-10-24
 slug: stat-computing
 categories:
@@ -7,7 +7,7 @@ categories:
 ---
 # 통계 계산 (Julia)
 
-:material-sigma:{ .card-logo }
+:simple-julia:{ .card-logo }
 통계 방법론을 패키지 없이 Julia로 직접 구현하며 정리했다. 난수 생성, 몬테카를로, OLS와 QR 분해, MLE와 뉴턴법, 부트스트랩, EM, MCMC, 커널 추정, IV/GMM, Ridge·Lasso까지 다룬다.
 
 <!-- more -->

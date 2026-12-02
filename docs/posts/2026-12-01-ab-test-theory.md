@@ -1,5 +1,5 @@
 ---
-readtime: 80
+readtime: 310
 date: 2026-12-01
 slug: ab-test-theory
 categories:

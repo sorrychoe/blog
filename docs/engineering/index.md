@@ -4,7 +4,7 @@
 
 <div class="grid cards cat-eng" markdown>
 
--   :material-linux: **[리눅스](linux/README.md)**
+-   :simple-linux: **[리눅스](linux/README.md)**
 
     ---
 
@@ -20,7 +20,7 @@
 
     `Go`
 
--   :material-language-typescript: **[JavaScript / TypeScript](jsts/README.md)**
+-   :simple-javascript: **[JavaScript / TypeScript](jsts/README.md)**
 
     ---
 

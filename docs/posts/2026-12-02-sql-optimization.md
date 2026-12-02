@@ -1,5 +1,5 @@
 ---
-readtime: 40
+readtime: 150
 date: 2026-12-02
 slug: sql-optimization
 categories:

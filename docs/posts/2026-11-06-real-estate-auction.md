@@ -1,5 +1,5 @@
 ---
-readtime: 110
+readtime: 240
 date: 2026-11-06
 slug: real-estate-auction
 categories:
