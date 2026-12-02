@@ -4,7 +4,7 @@
 
 ## 준비물
 
-- R 4.x와 RStudio(또는 VS Code의 R 확장)
+- R 4.x와 RStudio(또는 Positron이나 VSCode의 R Extention)
 - 패키지: `ggplot2`, `dplyr`, `broom`. 그 밖의 계산은 모두 기본 R로 한다.
 - 데이터: `mtcars`, `iris`, `ToothGrowth`, `PlantGrowth`, `airquality` 등 **R 내장 데이터**만 쓴다. 따로 내려받을 것이 없다.
 
