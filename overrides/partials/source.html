@@ -1,0 +1,18 @@
+{#- GitHub 링크 + 포트폴리오 링크 (테마 기본 source.html 확장) -#}
+<a href="{{ config.repo_url }}" title="{{ lang.t('source') }}" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    {% set icon = config.theme.icon.repo or "fontawesome/brands/git-alt" %}
+    {% include ".icons/" ~ icon ~ ".svg" %}
+  </div>
+  <div class="md-source__repository">
+    {{ config.repo_name }}
+  </div>
+</a>
+<a href="https://jaeseongchoe.vercel.app/" title="포트폴리오" class="md-source md-source--portfolio" rel="noopener">
+  <div class="md-source__icon md-icon">
+    {% include ".icons/material/briefcase-outline.svg" %}
+  </div>
+  <div class="md-source__repository">
+    Portfolio
+  </div>
+</a>

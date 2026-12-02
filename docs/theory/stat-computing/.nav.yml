@@ -1,0 +1,13 @@
+nav:
+  - "README.md"
+  - "00. Julia 워밍업": 00_julia_warmup
+  - "01. 난수 생성": 01_random_variate_generation
+  - "02. 몬테카를로 적분과 분산 감소 기법": 02_monte_carlo
+  - "03. OLS를 바닥부터": 03_ols_linear_algebra
+  - "04. 최대우도추정과 뉴턴–랩슨": 04_mle_newton
+  - "05. 부트스트랩": 05_bootstrap
+  - "06. EM 알고리즘": 06_em_algorithm
+  - "07. MCMC": 07_mcmc
+  - "08. 비모수 추정": 08_nonparametric
+  - "09. 도구변수와 GMM": 09_iv_gmm
+  - "10. 정규화 회귀": 10_regularization

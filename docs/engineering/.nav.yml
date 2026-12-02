@@ -1,0 +1,7 @@
+nav:
+  - "index.md"
+  - "Linux": linux
+  - "Go": go
+  - "JavaScript / TypeScript": jsts
+  - "Airflow": airflow
+  - "SQL 최적화": sql

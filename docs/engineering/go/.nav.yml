@@ -1,0 +1,13 @@
+nav:
+  - "README.md"
+  - "01. 기초 문법": 01-basics
+  - "02. 함수": 02-functions
+  - "03. 컬렉션": 03-collections
+  - "04. 구조체, 포인터, 메서드, 임베딩": 04-structs-methods
+  - "05. 인터페이스": 05-interfaces
+  - "06. 에러 처리": 06-errors
+  - "07. 제네릭 (Generics)": 07-generics
+  - "08. 동시성": 08-concurrency
+  - "09. context": 09-context
+  - "10. 패키지, 모듈, 테스트": 10-packages-testing
+  - "11. HTTP 서버": 11-http-server

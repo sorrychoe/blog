@@ -1,0 +1,9 @@
+nav:
+  - "README.md"
+  - "Latent Dirichlet Allocation (LDA)": notebook/Latent_Dirichlet_Allocation.md
+  - "Dynamic Topic Model (DTM)": notebook/Dynamic_Topic_Model.md
+  - "Topics over Time (ToT)": notebook/Topic_over_Time.md
+  - "Correlated Topic Model (CTM)": notebook/Correlated_Topic_Model.md
+  - "Structural Topic Model (STM)": notebook/Structural_Topic_Model.md
+  - "Biterm Topic Model (BTM)": notebook/Biterm_Topic_Model.md
+  - "BERTopic": notebook/BERTopic.md

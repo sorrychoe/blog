@@ -1,0 +1,14 @@
+{
+  "name": "jsts-practice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "JavaScript & TypeScript 학습용 레포지토리",
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "typescript": "^7.0.2"
+  }
+}

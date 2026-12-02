@@ -1,0 +1,12 @@
+nav:
+  - "README.md"
+  - "01. 실행 계획 읽기": 01_explain.md
+  - "02. 인덱스의 원리": 02_index_basics.md
+  - "03. 인덱스 설계": 03_index_design.md
+  - "04. 인덱스를 못 타는 쿼리": 04_sargable.md
+  - "05. 조인": 05_joins.md
+  - "06. 서브쿼리·CTE·윈도 함수": 06_subqueries.md
+  - "07. 집계·정렬·페이지네이션": 07_sort_aggregate_paging.md
+  - "08. 통계와 옵티마이저": 08_statistics.md
+  - "09. 쓰기와 운영": 09_writes_operations.md
+  - "10. 분석 쿼리 최적화": 10_analytics.md

@@ -1,0 +1,6 @@
+nav:
+  - "index.md"
+  - "A/B 테스트와 인과추론": ab-test
+  - "토픽 모델링": topic-modeling
+  - "통계 계산 (Julia)": stat-computing
+  - "R 통계분석": r-stats

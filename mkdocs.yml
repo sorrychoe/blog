@@ -1,0 +1,80 @@
+site_name: sorrychoe's blog
+site_description: 공부한 이론과 자료를 정리하는 블로그
+site_url: https://sorrychoe.github.io/blog/
+repo_url: https://github.com/sorrychoe
+repo_name: GitHub
+
+theme:
+  name: material
+  custom_dir: overrides
+  language: ko
+  icon:
+    repo: fontawesome/brands/github
+  font:
+    text: Noto Sans KR
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: 다크 모드 }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: 라이트 모드 }
+
+# 실습용 의존성·작업 폴더는 사이트에서 제외
+exclude_docs: |
+  node_modules/
+  work/
+  .venv/
+  Manifest.toml
+
+plugins:
+  - blog:
+      blog_dir: .
+      post_url_format: "{date}/{slug}"
+      post_excerpt: required
+      archive: false
+      categories_name: 카테고리
+  - awesome-nav
+  - search:
+      separator: '[\s\-\.]+'
+
+markdown_extensions:
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js

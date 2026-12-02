@@ -1,0 +1,14 @@
+nav:
+  - "README.md"
+  - "01. R 시작하기": 01_r_basics.md
+  - "02. 기술통계": 02_descriptive.md
+  - "03. 시각화로 분포 보기": 03_visualization.md
+  - "04. 확률분포와 표본분포": 04_distributions.md
+  - "05. 추정과 신뢰구간": 05_estimation.md
+  - "06. 가설검정과 t-검정": 06_t_test.md
+  - "07. 범주형 자료분석": 07_categorical.md
+  - "08. 분산분석(ANOVA)": 08_anova.md
+  - "09. 상관분석": 09_correlation.md
+  - "10. 단순선형회귀": 10_simple_regression.md
+  - "11. 다중회귀와 모형 진단": 11_multiple_regression.md
+  - "12. 로지스틱 회귀": 12_logistic_regression.md

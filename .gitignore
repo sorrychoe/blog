@@ -1,0 +1,39 @@
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Go
+*.exe
+*.test
+*.out
+
+# Julia
+Manifest.toml
+
+# Env / logs
+.env
+.env.*
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# MkDocs build
+site/
+.cache/
+
+# 빌드 때 노트북에서 생성되는 페이지 (make notebooks)
+docs/theory/*/notebook/*.md
+docs/theory/*/notebook/*_files/

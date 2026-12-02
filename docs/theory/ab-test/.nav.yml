@@ -1,0 +1,14 @@
+nav:
+  - "README.md"
+  - "가설검정": notebook/Hypothesis_Testing.md
+  - "검정력 분석": notebook/Power_Analysis.md
+  - "실험 타당성": notebook/Experiment_Validity.md
+  - "Peeking과 순차 검정": notebook/Peeking_and_Sequential_Testing.md
+  - "다중검정": notebook/Multiple_Testing.md
+  - "거짓 발견율 (FDR)": notebook/False_Discovery_Rate.md
+  - "CUPED": notebook/CUPED.md
+  - "델타 방법": notebook/Delta_Method.md
+  - "베이지안 A/B 테스트": notebook/Bayesian_AB_Testing.md
+  - "준실험": notebook/Quasi_Experiments.md
+  - "인과추론": notebook/Causal_Inference.md
+  - "참고 논문": article/README.md

@@ -1,0 +1,7 @@
+nav:
+  - "전체":
+      - index.md
+  - "이론": theory
+  - "엔지니어링": engineering
+  - "도메인": domain
+  - "소개": about.md

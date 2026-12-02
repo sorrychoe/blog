@@ -1,0 +1,8 @@
+nav:
+  - "README.md"
+  - "01. JavaScript 핵심 문법": 01-js-basics
+  - "02. 객체, 배열, 클래스": 02-objects-arrays
+  - "03. 비동기 프로그래밍": 03-async
+  - "04. Node.js": 04-node-modules
+  - "05. TypeScript 기초": 05-ts-basics
+  - "06. TypeScript 심화": 06-ts-advanced
