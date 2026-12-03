@@ -1,89 +1,61 @@
-# 📊 Statistical Computing with Julia
+# 통계 계산 (Julia)
 
-> **"`lm()` 한 줄 뒤에서 무슨 일이 일어나는지 직접 만들어 보는"** 통계 계산 정리 노트이다.
+통계 방법론을 패키지 없이 Julia 표준 라이브러리만으로 직접 구현하며 정리한 자료이다. `lm()`이나 `glm()` 한 줄 뒤에서 일어나는 계산을 수식과 코드로 함께 따라가고, 그 과정에서 마주치는 수치 계산의 문제도 함께 다룬다. 다루는 주제는 다음과 같다.
 
-## 👋 이 챕터는?
+- **난수 생성** (역변환법, Box–Muller, 기각법, 포아송 과정)
+- **몬테카를로 적분** (대조변수, 통제변수, 중요도 표집)
+- **OLS와 선형대수** (QR 분해, 조건수, 이분산-강건 표준오차)
+- **최대우도추정** (뉴턴–랩슨, 경사상승법, 평균 한계효과)
+- **부트스트랩** (백분위수·basic 신뢰구간, pairs 부트스트랩, 커버리지 시뮬레이션)
+- **EM 알고리즘** (가우시안 혼합모형, log-sum-exp, BIC)
+- **MCMC** (메트로폴리스–헤이스팅스, 깁스 샘플러, 유효 표본 크기)
+- **비모수 추정** (커널 밀도추정, 대역폭 선택, Nadaraya–Watson 회귀)
+- **도구변수와 GMM** (2SLS, 약한 도구변수, Hansen J 검정)
+- **정규화 회귀** (Ridge, Lasso, 좌표하강법, KKT 조건, 교차검증)
 
-통계학, 계량경제학, 데이터사이언스를 공부하다 보면 이런 순간이 온다.
+## 코드 실행
 
-- `glm()`을 수백 번 써 봤는데, 정작 로지스틱 회귀를 **직접 적합하라고 하면** 막막하다.
-- 부트스트랩, EM, MCMC를 수업에서 배웠지만 **코드로 짜 본 적은 없다**.
-- 논문의 Monte Carlo 실험 표를 보면 **어떻게 만든 건지** 감이 안 온다.
-- 강건 표준오차, 2SLS를 패키지 옵션으로만 알고 있다.
-
-이 시리즈는 그 간극을 메우기 위한 공간이다. 통계 방법론을 **패키지 없이 Julia로 직접 구현**하면서, 수식과 코드 사이를 자유롭게 오가는 감각을 기르는 게 목표이다. 방법론을 "쓸 줄 아는 사람"에서 "만들고 의심하고 고칠 줄 아는 사람"으로 한 걸음 나아가는 것이다. 분석가로서든 연구자로서든 가장 든든한 기초 체력이 될 것이다.
-
-### 왜 Julia인가?
-
-|                                |                                                                                                                                                           |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **수식처럼 읽히는 코드** | `β = (X'X) \ (X'y)`, `σ²`, `μ̂` 같은 유니코드 변수명까지 쓸 수 있어서 교과서 수식을 거의 그대로 옮길 수 있다.                                  |
-| **루프가 빠르다**        | R이나 Python과 달리 for 루프도 C 수준 속도로 돌아간다. 알고리즘을 억지로 벡터화하지 않고 **생각한 그대로** 짤 수 있다. 학습용으로 아주 큰 장점이다. |
-| **선형대수가 기본기**    | `qr`, `cholesky`, `\` 같은 도구가 표준 라이브러리에 다 있다.                                                                                        |
-| **연구 현장에서 쓰인다** | 구조 계량경제학(QuantEcon), 베이지안 계산(Turing.jl), 최적화(JuMP) 분야에서 점점 많이 쓰이고 있다.                                                        |
-
----
-
-## 🗺️ 목차
-
-| 장                                 | 주제              | 핵심 내용                                       | 🔢 수치해석 요소                                                      |
-| ---------------------------------- | ----------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
-| [00](00_julia_warmup/)              | Julia 워밍업      | 문법, 브로드캐스팅, RNG                         | Welford 분산 (파국적 상쇄)                                            |
-| [01](01_random_variate_generation/) | 난수 생성         | 역변환, Box–Muller, 기각법                     | —                                                                    |
-| [02](02_monte_carlo/)               | 몬테카를로        | MC 적분, 대조변수, 통제변수, 중요도 표집        | —                                                                    |
-| [03](03_ols_linear_algebra/)        | OLS와 선형대수    | 정규방정식, QR, HC 강건 SE                      | QR 분해, Gram–Schmidt⭐, 조건수 실험                                 |
-| [04](04_mle_newton/)                | 최대우도와 최적화 | 로지스틱 MLE, 피셔정보, AME                     | 뉴턴–랩슨, **경사상승(하강)법**, SGD⭐, 수치미분, `log1pexp` |
-| [05](05_bootstrap/)                 | 부트스트랩        | percentile/basic CI, pairs 부트스트랩, 커버리지 | —                                                                    |
-| [06](06_em_algorithm/)              | EM 알고리즘       | 가우시안 혼합, E-step/M-step, BIC               | log-sum-exp                                                           |
-| [07](07_mcmc/)                      | MCMC              | 메트로폴리스, 깁스, ESS                         | —                                                                    |
-| [08](08_nonparametric/)             | 비모수 추정       | KDE, 대역폭 CV, Nadaraya–Watson                | 사다리꼴 수치적분                                                     |
-| [09](09_iv_gmm/)                    | 도구변수와 GMM    | 2SLS, 약한 도구, 효율적 GMM, Hansen J           | 투영행렬 없이 계산하기                                                |
-| [10](10_regularization/)            | 정규화 회귀       | Ridge, Lasso, KKT, K-겹 CV                      | 좌표하강법, warm start                                                |
-
-### 추천 학습 경로
-
-어느 장이든 독립적으로 읽을 수 있지만, 배경에 따라 이런 순서를 추천한다.
-
-- **처음부터 차근차근**: 00 → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10
-- **계량경제학 중심**: 00 → 03 → 04 → 05 → 09 → 10 (→ 02, 08)
-- **베이지안, 계산통계 중심**: 00 → 01 → 02 → 06 → 07 (→ 04, 05)
-- **머신러닝 기초 다지기**: 00 → 03 → 04 → 08 → 10
-
----
-
-## 🔢 수치해석 요소에 대하여
-
-이 시리즈의 **주인공은 통계 방법론**이다. 다만 통계 계산을 직접 해 보면 수치적인 문제를 피할 수 없는 순간이 오기 때문에, 꼭 필요한 곳에만 **가볍게** 넣었다.
-
-- **어디에 넣었나:** 위 목차 표의 마지막 열, 그리고 각 장의 "🔢 수치해석 포인트" 절에 정리했다.
-- **어떻게 넣었나:** "통계 계산을 하다가 실제로 부딪히는 문제"로만 등장한다. 예를 들어
-  - 분산 공식을 그대로 쓰면 값이 틀어지는 이유 (00장 파국적 상쇄)
-  - `(X'X)⁻¹X'y`를 그대로 계산하면 위험한 이유 (03장 조건수)
-  - 확률을 곱하다가 0이 되어 버리는 문제 (06장 log-sum-exp)
-  - MLE와 Lasso를 실제로 "푸는" 최적화 알고리즘 (04장 뉴턴법, 경사하강법, 10장 좌표하강법)
-- **비중:** 장 대부분에서 작은 비중이다. 최적화를 피할 수 없는 04장만 예외적으로 비중이 크고, 01, 02, 05, 07장에는 수치해석 요소가 없다.
-
----
-
-## 🚀 예제 실행 환경
-
-[juliaup](https://github.com/JuliaLang/juliaup)으로 설치하는 걸 추천한다. (Julia 1.10 이상, 1.12에서 테스트했다.)
+[juliaup](https://github.com/JuliaLang/juliaup)으로 Julia를 설치한다. Julia 1.10 이상이면 되고, 예제는 1.12에서 실행했다.
 
 ```bash
 curl -fsSL https://install.julialang.org | sh      # macOS / Linux
 winget install julia -s msstore                    # Windows
 ```
 
-**추가 패키지는 필요 없다.** 표준 라이브러리(`Statistics`, `Random`, `LinearAlgebra`)만 쓴다. 직접 구현하는 것이 목적이기 때문이다.
+추가 패키지는 필요 없다. 직접 구현하는 것이 목적이라 표준 라이브러리(`Statistics`, `Random`, `LinearAlgebra`, `Printf`)만 쓴다.
 
----
+## 목차
 
-## 📚 더 공부하고 싶다면
+각 장은 다른 이론 자료와 같은 세 부분으로 되어 있다. **Part 1**은 방법론이 등장한 배경과 쓰임새, **Part 2**는 핵심 수식과 가정, **Part 3**은 그대로 실행할 수 있는 Julia 코드와 출력 해석이다. 어느 장이든 따로 읽을 수 있지만, 00장은 처음에 보는 것을 권한다.
 
-- Givens & Hoeting, *Computational Statistics* (2nd ed.). 이 시리즈 주제 대부분을 다루는 표준 교재
-- Robert & Casella, *Monte Carlo Statistical Methods*. 01, 02, 07장
-- Efron & Hastie, *Computer Age Statistical Inference*. 05, 10장
-- Hansen, *Econometrics*. 03, 09장 (저자 홈페이지에서 무료로 볼 수 있다)
-- Hastie, Tibshirani & Wainwright, *Statistical Learning with Sparsity*. 10장
-- Nocedal & Wright, *Numerical Optimization*. 04장의 최적화를 더 깊게
-- [QuantEcon](https://quantecon.org/). Julia로 하는 계량경제학, 경제학 계산
+- **[00. Julia 워밍업](00_julia_warmup/README.md)**
+    - 브로드캐스팅, 난수 생성기 관리, 파국적 상쇄와 Welford 알고리즘. R·Python 문법 대응표.
+- **[01. 난수 생성](01_random_variate_generation/README.md)**
+    - 균등난수 하나로 지수·정규·베타 분포와 포아송 과정을 만드는 방법.
+- **[02. 몬테카를로 적분과 분산 감소 기법](02_monte_carlo/README.md)**
+    - 몬테카를로 표준오차, 세 가지 분산 감소 기법, Black–Scholes 옵션 가격.
+- **[03. OLS와 선형대수](03_ols_linear_algebra/README.md)**
+    - 정규방정식과 QR 분해, 조건수, HC0/HC1 샌드위치 표준오차, Mincer 임금 방정식.
+- **[04. 최대우도추정과 뉴턴–랩슨](04_mle_newton/README.md)**
+    - 로지스틱 회귀의 스코어와 헤시안, 뉴턴–랩슨과 경사상승법, 수치미분 검산, 평균 한계효과.
+- **[05. 부트스트랩](05_bootstrap/README.md)**
+    - 플러그인 원리, 부트스트랩 신뢰구간, 회귀의 pairs 부트스트랩, 지니계수, 커버리지 시뮬레이션.
+- **[06. EM 알고리즘](06_em_algorithm/README.md)**
+    - 가우시안 혼합모형의 E-step과 M-step, log-sum-exp, BIC로 성분 개수 고르기.
+- **[07. MCMC](07_mcmc/README.md)**
+    - 랜덤워크 메트로폴리스, 유효 표본 크기, 깁스 샘플러를 이용한 변화점 분석.
+- **[08. 비모수 추정](08_nonparametric/README.md)**
+    - 커널 밀도추정, Silverman 규칙과 교차검증, Nadaraya–Watson 회귀와 엥겔 곡선.
+- **[09. 도구변수와 GMM](09_iv_gmm/README.md)**
+    - 내생성과 2SLS, 약한 도구변수 진단, 효율적 2단계 GMM과 Hansen J 검정.
+- **[10. 정규화 회귀](10_regularization/README.md)**
+    - Ridge와 Lasso, soft thresholding과 좌표하강법, KKT 조건, 교차검증.
+
+## 더 읽을거리
+
+- Givens & Hoeting, *Computational Statistics* (2nd ed.). 이 시리즈 주제 대부분을 다루는 표준 교재이다.
+- Robert & Casella, *Monte Carlo Statistical Methods*. 01, 02, 07장.
+- Efron & Hastie, *Computer Age Statistical Inference*. 05, 10장.
+- Hansen, *Econometrics*. 03, 09장.
+- Hastie, Tibshirani & Wainwright, *Statistical Learning with Sparsity*. 10장.
+- Nocedal & Wright, *Numerical Optimization*. 04장의 최적화를 더 깊게.

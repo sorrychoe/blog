@@ -14,7 +14,7 @@ build: setup notebooks   ## 배포와 동일한 빌드 → site/
 notebooks: $(NB:.ipynb=.md)
 
 %.md: %.ipynb | setup
-	$(BIN)/jupyter nbconvert --to markdown --log-level WARN $<
+	$(BIN)/jupyter nbconvert --to markdown --TagRemovePreprocessor.enabled=True --TagRemovePreprocessor.remove_all_outputs_tags=remove_output --log-level WARN $<
 
 setup: $(BIN)/zensical
 

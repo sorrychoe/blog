@@ -41,12 +41,6 @@ exclude_docs: |
   Manifest.toml
 
 plugins:
-  - blog:
-      blog_dir: .
-      post_url_format: "{date}/{slug}"
-      post_excerpt: required
-      archive: false
-      categories_name: 카테고리
   - awesome-nav
   - search:
       separator: '[\s\-\.]+'

@@ -1,5 +1,8 @@
 # 토픽 모델링
 
+!!! note "원문"
+    이 시리즈는 [sorrychoe/topic-modeling-theory](https://github.com/sorrychoe/topic-modeling-theory)의 영어 원문을 한국어로 번역해 정리한 것이다. 노트북 원본과 코드, 데이터는 원본 저장소에서 볼 수 있다.
+
 여러 토픽 모델링 기법을 Python과 Jupyter Notebook으로 깊이 있게 정리한 자료이다. 다루는 모델은 다음과 같다.
 
 - **Latent Dirichlet Allocation (LDA)**
@@ -33,7 +36,6 @@
 7. **[BERTopic](notebook/BERTopic.md)**
     - BERTopic의 이론과 Python 예제.
 
-각 노트북의 코드 셀은 `notebook/src/` 아래에 일반 스크립트로도 들어 있다(예: `notebook/src/BERTopic.py`, R 노트북은 `notebook/src/Topic_over_Time.R`). Jupyter 밖에서 실행하거나 비교해 보고 싶을 때 쓰면 된다. 데이터와 출력 경로가 `notebook/src/` 기준이므로 그 안에서 실행하자(예: `cd notebook/src && python3 BERTopic.py` 또는 `Rscript Topic_over_Time.R`).
 
 ## 참고 논문
 

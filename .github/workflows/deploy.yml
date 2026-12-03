@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
-      - run: jupyter nbconvert --to markdown docs/theory/*/notebook/*.ipynb
+      - run: jupyter nbconvert --to markdown --TagRemovePreprocessor.enabled=True --TagRemovePreprocessor.remove_all_outputs_tags=remove_output docs/theory/*/notebook/*.ipynb
       - run: zensical build
       - uses: actions/upload-pages-artifact@v5
         with:

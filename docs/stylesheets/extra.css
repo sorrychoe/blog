@@ -24,7 +24,6 @@
   --cat-theory: #1c7ed6;
   --cat-eng: #0ca678;
   --cat-domain: #e8590c;
-  --cat-dev: #d6336c;
 }
 
 /* 다크 모드: 기본값(밝기 5%) → 14% 로 올려 눈이 덜 피로하게 */
@@ -62,7 +61,6 @@
   --cat-theory: #74c0fc;
   --cat-eng: #63e6be;
   --cat-domain: #ffa94d;
-  --cat-dev: #f783ac;
 }
 
 /* 상단 바 아래 초록 포인트 선 */
@@ -123,218 +121,12 @@
   border-left: 1px solid var(--surface-border);
 }
 
-/* ---------- 글 목록: 카드 ---------- */
-
-/* 목록 페이지에서는 오른쪽 목차가 비어 있으므로 숨기고 카드 영역을 넓힌다 */
-.md-main__inner:has(.md-post--excerpt) .md-sidebar--secondary,
-.md-main__inner:has(.grid.cards) .md-sidebar--secondary,
-.md-main__inner:has(.md-content--post) .md-sidebar--secondary {
+/* 카드 목록 페이지에서는 오른쪽 목차가 비어 있으므로 숨기고 카드 영역을 넓힌다 */
+.md-main__inner:has(.grid.cards) .md-sidebar--secondary {
   display: none;
 }
 
-.md-content__inner:has(> .md-post--excerpt) {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 1.25rem;
-  align-items: stretch;
-}
-.md-content__inner:has(> .md-post--excerpt)::before {
-  display: none;
-}
-.md-content__inner:has(> .md-post--excerpt) > :not(.md-post--excerpt) {
-  grid-column: 1 / -1;
-}
-.md-content__inner:has(> .md-post--excerpt) > header h1 {
-  margin-bottom: 0.25rem;
-}
-
-/* 전체 페이지 정렬: 이론 → 엔지니어링 → 도메인, 글 순서는 아래 목록대로 (목록에 없는 새 글은 맨 뒤) */
-.md-content__inner:has(> .md-post--excerpt) > :not(.md-post--excerpt) { order: 0; }
-.md-content__inner > .md-post--excerpt { order: 90; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/topic-modeling-theory/"]) { order: 1; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/ab-test-theory/"]) { order: 2; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/r-statistics/"]) { order: 3; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/stat-computing/"]) { order: 4; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/airflow/"]) { order: 5; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/linux-troubleshooting/"]) { order: 6; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/javascript-typescript/"]) { order: 7; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/sql-optimization/"]) { order: 8; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/go/"]) { order: 9; }
-.md-content__inner > .md-post--excerpt:has(h2 a[href$="/real-estate-auction/"]) { order: 10; }
-.md-content__inner:has(> .md-post--excerpt) > nav { order: 99; }
-
-/* 카테고리별 색과 기호 (URL 은 퍼센트 인코딩된 카테고리 이름) */
-.md-post--excerpt {
-  --cat: var(--md-default-fg-color--light);
-  --glyph: "#";
-}
-.md-post--excerpt:has(a[href*="%EC%9D%B4%EB%A1%A0"]) { --cat: var(--cat-theory); --glyph: "∑"; }
-.md-post--excerpt:has(a[href*="%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81"]) { --cat: var(--cat-eng); --glyph: "{ }"; }
-.md-post--excerpt:has(a[href*="%EB%8F%84%EB%A9%94%EC%9D%B8"]) { --cat: var(--cat-domain); --glyph: "◎"; }
-.md-post--excerpt:has(a[href*="%EA%B0%9C%EB%B0%9C%20%EA%B8%B0%EB%A1%9D"]) { --cat: var(--cat-dev); --glyph: "✎"; }
-
-.md-post--excerpt {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--card-shadow);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-/* 표지: 카테고리 색 배경 + 점 패턴 + 큰 기호 */
-.md-post--excerpt::before {
-  content: var(--glyph);
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  height: 6.5rem;
-  padding-right: 1.5rem;
-  font-family: var(--md-code-font-family);
-  font-size: 2.6rem;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--cat) 70%, transparent);
-  background-color: color-mix(in srgb, var(--cat) 12%, var(--surface));
-  background-image: radial-gradient(color-mix(in srgb, var(--cat) 22%, transparent) 1px, transparent 1px);
-  background-size: 12px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--cat) 20%, transparent);
-}
-
-.md-post--excerpt:hover,
-.md-post--excerpt:focus-within {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--cat) 45%, var(--surface-border));
-  box-shadow: var(--card-shadow-hover);
-}
-.md-post--excerpt:has(.md-post__content h2 a:focus-visible) {
-  outline: 2px solid var(--md-accent-fg-color);
-  outline-offset: 2px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .md-post--excerpt { transition: none; }
-  .md-post--excerpt:hover,
-  .md-post--excerpt:focus-within { transform: none; }
-}
-
-/* 로고가 있는 글은 표지 기호 대신 로고를 크게 */
-.md-post--excerpt:has(.card-logo)::before {
-  content: "";
-}
-.md-post--excerpt .card-logo {
-  position: absolute;
-  top: 1.75rem;
-  right: 1.5rem;
-  width: 3rem;
-  height: 3rem;
-  color: color-mix(in srgb, var(--cat) 70%, transparent);
-}
-.md-post--excerpt .card-logo svg {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-}
-/* 글 본문에서는 로고를 숨김 (카드 표지 전용) */
-.md-content--post .card-logo {
-  display: none;
-}
-
-/* 글 페이지: "메타데이터" 라벨 숨김 */
-.md-post__meta > .md-nav__item > .md-post__title {
-  display: none;
-}
-
-/* 본문: 제목 + 요약 3줄 */
-.md-post--excerpt .md-post__content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  margin: 0;
-  padding: 1rem 1.2rem 0;
-}
-.md-post--excerpt .md-post__content h2 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.md-post--excerpt .md-post__content h2 a {
-  color: var(--md-default-fg-color);
-  text-decoration: none;
-  outline: none;
-}
-.md-post--excerpt:hover .md-post__content h2 a {
-  color: var(--cat);
-}
-/* 카드 전체를 클릭 영역으로 (제목 링크를 늘림) */
-.md-post--excerpt .md-post__content h2 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-.md-post--excerpt .md-post__content h2 .headerlink {
-  display: none;
-}
-.md-post--excerpt .md-post__content p {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.7;
-  color: var(--md-default-fg-color--light);
-}
-/* 카드 전체가 링크이므로 "계속 읽기"는 숨김 (제목 링크가 같은 곳으로 감) */
-.md-post--excerpt .md-post__action {
-  display: none;
-}
-
-/* 하단 메타: 날짜 · 읽는 시간 */
-.md-post--excerpt .md-post__header {
-  order: 2;
-  margin: 1rem 1.2rem 0;
-  padding: 0.7rem 0 0.8rem;
-  border-top: 1px solid var(--surface-border);
-  font-size: 0.65rem;
-  color: var(--md-default-fg-color--light);
-}
-.md-post--excerpt .md-meta__list {
-  margin: 0;
-}
-
-/* 카테고리 칩: 표지 왼쪽 위에 배치, 카드 링크보다 위에서 클릭 가능 */
-.md-post--excerpt .md-meta__item:has(> .md-meta__link) {
-  position: absolute;
-  top: 0.9rem;
-  left: 1.2rem;
-  z-index: 2;
-  font-size: 0; /* "카테고리" 라벨 텍스트 숨김 */
-}
-.md-post--excerpt .md-meta__item:has(> .md-meta__link)::after {
-  display: none; /* 구분점 제거 */
-}
-.md-post--excerpt .md-meta__link {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.65rem;
-  font-weight: 600;
-  color: var(--cat);
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--cat) 35%, transparent);
-}
-.md-post--excerpt .md-meta__link:hover,
-.md-post--excerpt .md-meta__link:focus-visible {
-  color: var(--surface);
-  background: var(--cat);
-}
-
-/* ---------- 섹션 카드(grid cards): 글 목록 카드와 같은 디자인 ---------- */
+/* ---------- 카드(grid cards) ---------- */
 
 .md-typeset .grid.cards { --cat: var(--md-accent-fg-color); --cat-name: ""; }
 .md-typeset .grid.cards.cat-theory { --cat: var(--cat-theory); --cat-name: "이론"; }
@@ -512,4 +304,15 @@
 .md-header__source .md-source__repository {
   max-width: none;
   overflow: visible;
+}
+
+/* 전체 페이지: 세 섹션 카드를 한 그리드로 이어 붙여 빈칸이 생기지 않게 */
+.md-typeset .home-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem;
+}
+.md-typeset .home-cards > .grid.cards,
+.md-typeset .home-cards > .grid.cards > ul {
+  display: contents;
 }

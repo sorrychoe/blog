@@ -1,5 +1,8 @@
 # A/B 테스트와 인과추론
 
+!!! note "원문"
+    이 시리즈는 [sorrychoe/ab-test-theory](https://github.com/sorrychoe/ab-test-theory)의 영어 원문을 한국어로 번역해 정리한 것이다. 노트북 원본과 코드, 데이터는 원본 저장소에서 볼 수 있다.
+
 데이터 분석가를 위해 A/B 테스트(온라인 통제 실험)의 통계와, 무작위 실험이 불가능할 때의 인과추론을 Python과 Jupyter Notebook으로 깊이 있게 정리한 자료이다. 각 노트북은 **핵심 논문의 이론**, **바닥부터의 직접 구현**, 그리고 실제 제품 조직에서 그 방법이 어떻게 쓰이고 또 어떻게 오용되는지를 다루는 **"이론과 실무"** 절로 구성된다. 다루는 주제는 다음과 같다.
 
 - **가설검정** (z-검정, Welch의 t-검정, 신뢰구간, 부트스트랩)
@@ -20,13 +23,13 @@
 
 ## 데이터셋
 
-A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_test_data.csv`(사용자 40,000명, `notebook/src/generate_data.py`로 생성)를 함께 쓴다.
+A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_test_data.csv`(사용자 40,000명, 원본 저장소의 [`generate_data.py`](https://github.com/sorrychoe/ab-test-theory/blob/main/notebook/src/generate_data.py)로 생성)를 함께 쓴다.
 
 - **시나리오:** 한 이커머스 회사가 새로 디자인한 상품 페이지를 기존 페이지와 14일 동안 비교한다. 무작위 배정 단위는 사용자이다.
 - **컬럼:** `user_id`, `assign_date`, `group`, `platform`, `is_new_user`, 실험 전 60일의 `pre_sessions` / `pre_orders` / `pre_revenue`, 실험 기간의 `sessions`, `page_views`, `clicks`, `orders`, `converted`, `revenue`.
 - **알려진 정답:** 처치는 구매율을 1.06배(신규 사용자는 1.12배)로 높이고 클릭 확률을 +0.4%p 올린다. 세션 수에는 영향이 없다. 정답을 알고 있으므로 각 노트북에서 방법론이 그 정답을 찾아내는지 확인할 수 있다. 예를 들어 단순한 검정은 실제 전환율 상승을 놓치고(검정력 부족), CUPED는 같은 데이터에서 매출 효과를 찾아낸다.
 
-두 인과추론 노트북은 `notebook/src/generate_causal_data.py`로 만든, 무작위 배정이 아닌 데이터셋 세 개를 쓴다. 역시 정답이 알려져 있다.
+두 인과추론 노트북은 원본 저장소의 [`generate_causal_data.py`](https://github.com/sorrychoe/ab-test-theory/blob/main/notebook/src/generate_causal_data.py)로 만든, 무작위 배정이 아닌 데이터셋 세 개를 쓴다. 역시 정답이 알려져 있다.
 
 - `geo_panel.csv` — 40개 지역의 주간 매출. 가장 큰 8개 시장에 무료 배송을 도입했고(+4%), 빠르게 성장하는 한 지역에서 새 앱을 시범 운영했다(+6%).
 - `vip_threshold.csv` — 지난 분기 구매액이 500 이상이면 VIP가 된다. VIP가 되면 경계값에서 다음 분기 구매액이 +40 늘어난다.
@@ -59,7 +62,6 @@ A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_te
 11. **[인과추론](notebook/Causal_Inference.md)**
     - DAG와 보정 집합(Pearl, 2009), 성향 점수 매칭/IPW, 이중 강건 Double ML(Chernozhukov et al., 2018), 도구변수 / LATE(Imbens & Angrist, 1994).
 
-각 노트북의 코드 셀은 `notebook/src/` 아래에 일반 스크립트로도 들어 있다(예: `notebook/src/CUPED.py`). Jupyter 밖에서 실행하거나 비교해 보고 싶을 때 쓰면 된다. 데이터 경로가 `notebook/` 기준이므로 그 안에서 실행하자(예: `cd notebook && python3 src/CUPED.py`).
 
 ## 참고 논문
 
