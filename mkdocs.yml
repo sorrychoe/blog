@@ -3,6 +3,7 @@ site_description: 공부한 이론과 자료를 정리하는 블로그
 site_url: https://sorrychoe.github.io/blog/
 repo_url: https://github.com/sorrychoe
 repo_name: GitHub
+copyright: 'Copyright &copy; 2026 Jaeseong Choe · 글 <a href="https://creativecommons.org/licenses/by/4.0/deed.ko">CC BY 4.0</a> · 코드 MIT'
 
 theme:
   name: material

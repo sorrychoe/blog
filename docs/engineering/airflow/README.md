@@ -1,20 +1,21 @@
-# Airflow 
+# Airflow
 
-> 목표: 하루 안에 **"남이 만든 DAG를 읽고, 고치고, 운영 중 장애를 스스로 처리하며, 간단한 DAG는 직접 작성"** 할 수 있는 수준.
 > 기준 버전: **Apache Airflow 3.x** (2.x와 다른 점은 각 장에 `⚠️ 2.x` 로 표시)
+
+데이터 분석 실무에서 자주 다루는 Airflow를 간단하게 정리한 포스트들이다. Python 문법은 이미 이해하고 있다는 전제로, Airflow의 핵심 개념들을 소개한다.
 
 ## 목차
 
- 모듈                                                           | 핵심 질문                                          |
+| 모듈                                                           | 핵심 질문                                          |
 | -------------------------------------------------------------- | -------------------------------------------------- |
 | [01. Airflow란 무엇인가](docs/01-what-is-airflow.md)            | 왜 cron이 아니라 Airflow인가? 구성 요소는?         |
-|  [02. 첫 DAG 해부하기](docs/02-first-dag.md)                     | DAG / Task / Operator 는 각각 무엇인가?            |
+| [02. 첫 DAG 해부하기](docs/02-first-dag.md)                     | DAG / Task / Operator 는 각각 무엇인가?            |
 | [03. 시간의 개념 ★가장 중요](docs/03-time-and-scheduling.md)   | `logical_date`, data interval, catchup, backfill |
 | [04. 데이터 주고받기](docs/04-data-passing.md)                  | XCom, Jinja 템플릿, Variable, Connection           |
 | [05. 흐름 제어](docs/05-control-flow.md)                        | 의존성, 분기, Trigger Rule, TaskGroup, 동적 매핑   |
 | [06. 기다리기: Sensor와 Asset](docs/06-sensors-and-assets.md)   | "데이터가 도착하면 실행"은 어떻게?                 |
 | [07. 운영과 장애 대응](docs/07-operations.md)                   | UI 읽기, 로그, 재시도, Clear, 알림                 |
-|  [08. 베스트 프랙티스 &amp; 치트시트](docs/08-best-practices.md) | 분석가가 자주 하는 실수와 정답 패턴                |
+| [08. 베스트 프랙티스 &amp; 치트시트](docs/08-best-practices.md) | 분석가가 자주 하는 실수와 정답 패턴                |
 
 ## Airflow란?
 

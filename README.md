@@ -55,3 +55,7 @@ categories:
 
 1. GitHub 에 `blog` 레포를 만들고 push
 2. Settings → Pages → Source 를 **GitHub Actions** 로 선택
+
+## 라이선스
+
+글은 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ko), 코드는 MIT 라이선스를 따른다. 자세한 내용은 [LICENSE](LICENSE)를 보면 된다.
