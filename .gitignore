@@ -34,6 +34,9 @@ Thumbs.db
 site/
 .cache/
 
-# 빌드 때 노트북에서 생성되는 페이지 (make notebooks)
+# Build files
 docs/theory/*/notebook/*.md
 docs/theory/*/notebook/*_files/
+
+# No submit
+_etc/

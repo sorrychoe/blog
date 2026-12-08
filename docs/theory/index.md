@@ -16,7 +16,7 @@
 
     ---
 
-    가설검정, 검정력, Sequential testing, FDR, CUPED, Delta method, 베이지안 A/B, 준실험, 인과추론. 논문 이론과 직접 구현을 함께 정리했다.
+    가설검정, 검정력, Sequential testing, FDR, CUPED, Delta method, 베이지안 A/B, 준실험, 인과추론. 논문 이론과 직접 구현
 
     `Python` `Jupyter`
 
