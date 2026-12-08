@@ -23,24 +23,17 @@
 
 모델마다 별도의 노트북에서 설명과 코드를 함께 다룬다. 아무 노트북이나 실행해 모델이 어떻게 동작하는지 보고, 필요에 맞게 코드를 고쳐 쓰면 된다.
 
-1. **[Latent Dirichlet Allocation (LDA)](notebook/Latent_Dirichlet_Allocation.md)**
-   - LDA의 이론과 Python 예제.
-2. **[Dynamic Topic Model (DTM)](notebook/Dynamic_Topic_Model.md)**
-   - DTM의 이론과 Python 예제.
-3. **[Topics over Time (ToT)](notebook/Topic_over_Time.md)**
-   - ToT의 이론과 R 예제.
-4. **[Correlated Topic Model (CTM)](notebook/Correlated_Topic_Model.md)**
-   - CTM의 이론과 Python 예제.
-5. **[Structural Topic Model (STM)](notebook/Structural_Topic_Model.md)**
-   - STM의 이론과 R 예제.
-6. **[Biterm Topic Model (BTM)](notebook/Biterm_Topic_Model.md)**
-   - BTM의 이론과 Python 예제.
-7. **[BERTopic](notebook/BERTopic.md)**
-   - BERTopic의 이론과 Python 예제.
+1. **[Latent Dirichlet Allocation (LDA)](notebook/Latent_Dirichlet_Allocation.md)** - LDA의 이론과 Python 예제.
+2. **[Dynamic Topic Model (DTM)](notebook/Dynamic_Topic_Model.md)** - DTM의 이론과 Python 예제.
+3. **[Topics over Time (ToT)](notebook/Topic_over_Time.md)** - ToT의 이론과 R 예제.
+4. **[Correlated Topic Model (CTM)](notebook/Correlated_Topic_Model.md)** - CTM의 이론과 Python 예제.
+5. **[Structural Topic Model (STM)](notebook/Structural_Topic_Model.md)** - STM의 이론과 R 예제.
+6. **[Biterm Topic Model (BTM)](notebook/Biterm_Topic_Model.md)** - BTM의 이론과 Python 예제.
+7. **[BERTopic](notebook/BERTopic.md)** - BERTopic의 이론과 Python 예제.
 
 ## 참고 논문
 
-| 노트북   | 논문                                                                                                                                                                   | DOI                                                                             |
+| 모델   | 논문                                                                                                                                                                   | DOI                                                                             |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | LDA      | Blei, D. M., Ng, A. Y., & Jordan, M. I. (2003). *Latent Dirichlet Allocation.* JMLR, 3, 993–1022. (학술지판에는 DOI가 없어 NIPS 2001판 DOI를 표기)                  | [10.7551/mitpress/1120.003.0082](https://doi.org/10.7551/mitpress/1120.003.0082) |
 | DTM      | Blei, D. M., & Lafferty, J. D. (2006). *Dynamic Topic Models.* ICML 2006.                                                                                            | [10.1145/1143844.1143859](https://doi.org/10.1145/1143844.1143859)               |

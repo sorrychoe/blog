@@ -41,28 +41,19 @@ A/B 테스트 노트북들은 하나의 합성 데이터셋 `notebook/data/ab_te
 
 1–9번 노트북은 실험의 생애주기인 **설계 → 검증 → 모니터링 → 분석 → 의사결정** 순서를 따른다. 10–11번은 **무작위 배정이 불가능할 때** 할 수 있는 일을 다룬다. 각 노트북은 *배경*, *핵심 개념*(수식), *예제*(구현), *이론과 실무* 네 부분으로 되어 있다.
 
-1. **[가설검정](notebook/Hypothesis_Testing.md)**
-   - 이표본 검정, 신뢰구간, 부트스트랩의 이론과 Python 예제. 통계적 유의성과 실질적 유의성의 차이.
-2. **[검정력 분석](notebook/Power_Analysis.md)**
-   - 표본 크기 / MDE 계산과 시뮬레이션 검증. 승자의 저주(Gelman & Carlin, 2014).
-3. **[실험 타당성](notebook/Experiment_Validity.md)**
-   - A/A 테스트, SRM 탐지(Fabijan et al., 2019), 신기 효과. 결과를 읽기 전 신뢰도 점검표.
-4. **[Peeking과 순차 검정](notebook/Peeking_and_Sequential_Testing.md)**
-   - 집단 순차 경계와 mSPRT의 항상 유효한 p-값(Johari et al., 2015).
-5. **[다중검정](notebook/Multiple_Testing.md)**
-   - FWER/FDR 통제(Holm, 1979; Benjamini & Hochberg, 1995). 지표 위계와 세그먼트 분석.
-6. **[거짓 발견율](notebook/False_Discovery_Rate.md)**
-   - BY, Storey의 적응형 BH와 q-값, Efron의 local fdr(2008), LORD++를 이용한 온라인 FDR(Javanmard & Montanari, 2018; Ramdas et al., 2017), 실험 프로그램 전체의 거짓 양성 위험.
-7. **[CUPED](notebook/CUPED.md)**
-   - CUPED(Deng et al., 2013)와 그 회귀(ANCOVA) 형태.
-8. **[델타 방법](notebook/Delta_Method.md)**
-   - 비율 지표와 변화율에 대한 델타 방법(Deng, Knoblich & Lu, 2018).
-9. **[베이지안 A/B 테스트](notebook/Bayesian_AB_Testing.md)**
-   - 베타-이항 검정, 기대 손실 기반 의사결정(Stucchio, 2015), 선택적 중단(Deng, 2016).
-10. **[준실험](notebook/Quasi_Experiments.md)**
-    - 이벤트 스터디를 곁들인 이중차분법(Card & Krueger, 1994; Goodman-Bacon, 2021), 위약 추론을 곁들인 합성 통제법(Abadie et al., 2010), CausalImpact 방식의 구조적 시계열 반사실(Brodersen et al., 2015), 회귀 불연속 설계(Imbens & Lemieux, 2008).
-11. **[인과추론](notebook/Causal_Inference.md)**
-    - DAG와 보정 집합(Pearl, 2009), 성향 점수 매칭/IPW, 이중 강건 Double ML(Chernozhukov et al., 2018), 도구변수 / LATE(Imbens & Angrist, 1994).
+1. **[가설검정](notebook/Hypothesis_Testing.md)** - 이표본 검정, 신뢰구간, 부트스트랩의 이론과 Python 예제. 통계적 유의성과 실질적 유의성의 차이.
+
+2. **[검정력 분석](notebook/Power_Analysis.md)** - 표본 크기 / MDE 계산과 시뮬레이션 검증. 승자의 저주(Gelman & Carlin, 2014).
+3. **[실험 타당성](notebook/Experiment_Validity.md)** - A/A 테스트, SRM 탐지(Fabijan et al., 2019), 신기 효과. 결과를 읽기 전 신뢰도 점검표.
+4. **[Peeking과 순차 검정](notebook/Peeking_and_Sequential_Testing.md)** - 집단 순차 경계와 mSPRT의 항상 유효한 p-값(Johari et al., 2015).
+5. **[다중검정](notebook/Multiple_Testing.md)** - FWER/FDR 통제(Holm, 1979; Benjamini & Hochberg, 1995). 지표 위계와 세그먼트 분석.
+6. **[거짓 발견율](notebook/False_Discovery_Rate.md)** - BY, Storey의 적응형 BH와 q-값, Efron의 local fdr(2008), LORD++를 이용한 온라인 FDR(Javanmard & Montanari, 2018; Ramdas et al., 2017), 실험 프로그램 전체의 거짓 양성 위험.
+7. **[CUPED](notebook/CUPED.md)** - CUPED(Deng et al., 2013)와 그 회귀(ANCOVA) 형태.
+8. **[델타 방법](notebook/Delta_Method.md)** - 비율 지표와 변화율에 대한 델타 방법(Deng, Knoblich & Lu, 2018).
+9. **[베이지안 A/B 테스트](notebook/Bayesian_AB_Testing.md)** - 베타-이항 검정, 기대 손실 기반 의사결정(Stucchio, 2015), 선택적 중단(Deng, 2016).
+10. **[준실험](notebook/Quasi_Experiments.md)** - 이벤트 스터디를 곁들인 이중차분법(Card & Krueger, 1994; Goodman-Bacon, 2021), 위약 추론을 곁들인 합성 통제법(Abadie et al., 2010), CausalImpact 방식의 구조적 시계열 반사실(Brodersen et al., 2015), 회귀 불연속 설계(Imbens & Lemieux, 2008).
+
+11. **[인과추론](notebook/Causal_Inference.md)** - DAG와 보정 집합(Pearl, 2009), 성향 점수 매칭/IPW, 이중 강건 Double ML(Chernozhukov et al., 2018), 도구변수 / LATE(Imbens & Angrist, 1994).
 
 ## 참고 논문
 
