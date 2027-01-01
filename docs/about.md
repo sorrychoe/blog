@@ -12,4 +12,4 @@ hide:
 앞으로도 다양한 포스트를 올릴 예정입니다.
 
 - GitHub: [github.com/sorrychoe](https://github.com/sorrychoe)
-- 개인 웹사이트: [jaeseongchoe.vercel.app](https://jaeseongchoe.vercel.app/)
+- 개인 웹사이트: [sorrychoe.com](https://sorrychoe.com/)

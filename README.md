@@ -1,6 +1,6 @@
 # blog
 
-공부한 이론과 자료를 정리하는 블로그입니다. → https://sorrychoe.github.io/blog/
+공부한 이론과 자료를 정리하는 블로그입니다. → https://blog.sorrychoe.com/
 
 [Zensical](https://zensical.org)(블로그 플러그인)로 빌드하고, `main` 에 push 하면 GitHub Actions 가 GitHub Pages 에 배포합니다. 주피터 노트북은 빌드 직전에 Markdown 으로 변환됩니다(`make notebooks`).
 
