@@ -68,6 +68,11 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
 
+extra:
+  analytics:
+    provider: google
+    property: G-60XJE0GMNR
+
 extra_css:
   - stylesheets/extra.css
 
